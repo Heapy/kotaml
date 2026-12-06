@@ -21,7 +21,6 @@ package com.charleskorn.kaml.json
 
 import com.charleskorn.kaml.AnchorsAndAliases
 import com.charleskorn.kaml.Yaml
-import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlException
 import com.charleskorn.kaml.YamlList
 import com.charleskorn.kaml.YamlMap
@@ -47,7 +46,7 @@ class YamlToJsonTest :
         fun convert(
             yaml: String,
             nonFiniteNumbers: NonFiniteNumbers = NonFiniteNumbers.THROW,
-        ): String = Json.encodeToString(JsonElement.serializer(), Yaml.default.parseToYamlNode(yaml).toJsonElement(nonFiniteNumbers))
+        ): String = Json.encodeToString(JsonElement.serializer(), Yaml.parseToYamlNode(yaml).toJsonElement(nonFiniteNumbers))
 
         test("converts a null node to JSON null") {
             YamlNull(YamlPath.root).toJsonElement() shouldBe JsonNull
@@ -58,7 +57,7 @@ class YamlToJsonTest :
                 val scalar = YamlScalar(content, YamlPath.root)
                 scalar.toJsonElement() shouldBe JsonNull
                 val manual = YamlMap(mapOf(YamlScalar("value", YamlPath.root) to scalar), YamlPath.root)
-                val parsed = Yaml.default.parseToYamlNode("value: $content")
+                val parsed = Yaml.parseToYamlNode("value: $content")
                 manual.toJsonElement() shouldBe parsed.toJsonElement()
             }
 
@@ -312,7 +311,7 @@ class YamlToJsonTest :
                   port: 443
                 """.trimIndent()
 
-            val yamlWithAnchors = Yaml(configuration = YamlConfiguration(anchorsAndAliases = AnchorsAndAliases.Permitted()))
+            val yamlWithAnchors = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
             val json = yamlWithAnchors.parseToYamlNode(yaml).toJsonElement()
 
             Json.encodeToString(JsonElement.serializer(), json) shouldBe

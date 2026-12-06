@@ -27,7 +27,7 @@ import kotlinx.serialization.encodeToString
 class YamlMergeKeyReadingTest :
     FlatFunSpec({
         val literalKeys = listOf("'<<'", "\"<<\"", "!!str <<", "!<tag:yaml.org,2002:str> <<", "! <<")
-        val yaml = Yaml.default
+        val yaml = Yaml
         for (key in literalKeys) {
             for ((layout, input) in listOf("block" to "$key: 1", "flow" to "{$key: 1}")) {
                 test("reads and round trips $key as a literal $layout key") {
@@ -74,7 +74,7 @@ class YamlMergeKeyReadingTest :
 
         test("retains plain alias merges and explicit entry precedence") {
             val yamlWithAliases =
-                Yaml(configuration = YamlConfiguration(anchorsAndAliases = AnchorsAndAliases.Permitted()))
+                Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
             val input = "- &base {inherited: 1, overridden: 2}\n- <<: *base\n  overridden: 3"
             yamlWithAliases.decodeFromString<List<Map<String, Int>>>(input) shouldBe
                 listOf(mapOf("inherited" to 1, "overridden" to 2), mapOf("inherited" to 1, "overridden" to 3))
@@ -82,7 +82,7 @@ class YamlMergeKeyReadingTest :
 
         test("continues to reject unsupported explicit merge tags") {
             for (key in listOf("!!merge <<", "!!merge '<<'", "!<tag:yaml.org,2002:merge> <<")) {
-                val exception = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode("$key: {nested: 1}") }
+                val exception = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode("$key: {nested: 1}") }
                 exception.message shouldBe "Only !!str and ! tags are supported on property names."
             }
         }

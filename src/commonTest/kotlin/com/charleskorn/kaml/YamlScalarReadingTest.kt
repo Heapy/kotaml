@@ -35,16 +35,16 @@ class YamlScalarReadingTest :
     FlatFunSpec({
         for (text in listOf("-0x11", "-0o11", "٣", "１２", "-１２", "0xＦＦ")) {
             test("rejects non-Core integer syntax '$text' in typed decoding and scalar conversions") {
-                val scalar = Yaml.default.parseToYamlNode(text).yamlScalar
+                val scalar = Yaml.parseToYamlNode(text).yamlScalar
                 shouldThrow<YamlScalarFormatException> { scalar.toByte() }
                 shouldThrow<YamlScalarFormatException> { scalar.toShort() }
                 shouldThrow<YamlScalarFormatException> { scalar.toInt() }
                 shouldThrow<YamlScalarFormatException> { scalar.toLong() }
-                shouldThrow<YamlScalarFormatException> { Yaml.default.decodeFromString(Byte.serializer(), text) }
-                shouldThrow<YamlScalarFormatException> { Yaml.default.decodeFromString(Short.serializer(), text) }
-                shouldThrow<YamlScalarFormatException> { Yaml.default.decodeFromString(Int.serializer(), text) }
-                shouldThrow<YamlScalarFormatException> { Yaml.default.decodeFromString(Long.serializer(), text) }
-                Yaml.default.decodeFromString(String.serializer(), text) shouldBe text
+                shouldThrow<YamlScalarFormatException> { Yaml.decodeFromString(Byte.serializer(), text) }
+                shouldThrow<YamlScalarFormatException> { Yaml.decodeFromString(Short.serializer(), text) }
+                shouldThrow<YamlScalarFormatException> { Yaml.decodeFromString(Int.serializer(), text) }
+                shouldThrow<YamlScalarFormatException> { Yaml.decodeFromString(Long.serializer(), text) }
+                Yaml.decodeFromString(String.serializer(), text) shouldBe text
             }
         }
 
@@ -68,12 +68,12 @@ class YamlScalarReadingTest :
             "-0.0f",
         )) {
             test("rejects non-Core floating point syntax '$text' in typed decoding and scalar conversions") {
-                val scalar = Yaml.default.parseToYamlNode(text).yamlScalar
+                val scalar = Yaml.parseToYamlNode(text).yamlScalar
                 shouldThrow<YamlScalarFormatException> { scalar.toFloat() }
                 shouldThrow<YamlScalarFormatException> { scalar.toDouble() }
-                shouldThrow<YamlScalarFormatException> { Yaml.default.decodeFromString(Float.serializer(), text) }
-                shouldThrow<YamlScalarFormatException> { Yaml.default.decodeFromString(Double.serializer(), text) }
-                Yaml.default.decodeFromString(String.serializer(), text) shouldBe text
+                shouldThrow<YamlScalarFormatException> { Yaml.decodeFromString(Float.serializer(), text) }
+                shouldThrow<YamlScalarFormatException> { Yaml.decodeFromString(Double.serializer(), text) }
+                Yaml.decodeFromString(String.serializer(), text) shouldBe text
             }
         }
 
@@ -82,7 +82,7 @@ class YamlScalarReadingTest :
                 val input = "hello"
 
                 context("parsing that input as a string") {
-                    val result = Yaml.default.decodeFromString(String.serializer(), input)
+                    val result = Yaml.decodeFromString(String.serializer(), input)
 
                     test("deserializes it to the expected string value") {
                         result shouldBe "hello"
@@ -90,7 +90,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable string") {
-                    val result = Yaml.default.decodeFromString(String.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(String.serializer().nullable, input)
 
                     test("deserializes it to the expected string value") {
                         result shouldBe "hello"
@@ -101,7 +101,7 @@ class YamlScalarReadingTest :
                     test("throws an exception with the correct location information") {
                         val exception =
                             shouldThrow<LocationInformationException> {
-                                Yaml.default.decodeFromString(LocationThrowingSerializer, input)
+                                Yaml.decodeFromString(LocationThrowingSerializer, input)
                             }
 
                         exception.asClue {
@@ -111,7 +111,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a value type") {
-                    val result = Yaml.default.decodeFromString(StringValue.serializer(), input)
+                    val result = Yaml.decodeFromString(StringValue.serializer(), input)
 
                     test("deserializes it to the expected object") {
                         result shouldBe StringValue("hello")
@@ -127,7 +127,7 @@ class YamlScalarReadingTest :
                     """.trimIndent()
 
                 context("parsing that input as a scalar node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedScalar.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedScalar.serializer(), input)
 
                     test("deserializes scalar to double") {
                         result.node.toDouble() shouldBe 5.4
@@ -135,7 +135,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedNode.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedNode.serializer(), input)
 
                     test("deserializes node to scalar") {
                         result.node.shouldBeInstanceOf<YamlScalar>()
@@ -151,7 +151,7 @@ class YamlScalarReadingTest :
                 val input = "123"
 
                 context("parsing that input as an integer") {
-                    val result = Yaml.default.decodeFromString(Int.serializer(), input)
+                    val result = Yaml.decodeFromString(Int.serializer(), input)
 
                     test("deserializes it to the expected integer") {
                         result shouldBe 123
@@ -159,7 +159,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a long") {
-                    val result = Yaml.default.decodeFromString(Long.serializer(), input)
+                    val result = Yaml.decodeFromString(Long.serializer(), input)
 
                     test("deserializes it to the expected long") {
                         result shouldBe 123
@@ -167,7 +167,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a short") {
-                    val result = Yaml.default.decodeFromString(Short.serializer(), input)
+                    val result = Yaml.decodeFromString(Short.serializer(), input)
 
                     test("deserializes it to the expected short") {
                         result shouldBe 123
@@ -175,7 +175,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a byte") {
-                    val result = Yaml.default.decodeFromString(Byte.serializer(), input)
+                    val result = Yaml.decodeFromString(Byte.serializer(), input)
 
                     test("deserializes it to the expected byte") {
                         result shouldBe 123
@@ -183,7 +183,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a double") {
-                    val result = Yaml.default.decodeFromString(Double.serializer(), input)
+                    val result = Yaml.decodeFromString(Double.serializer(), input)
 
                     test("deserializes it to the expected double") {
                         result shouldBe 123.0
@@ -191,7 +191,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a float") {
-                    val result = Yaml.default.decodeFromString(Float.serializer(), input)
+                    val result = Yaml.decodeFromString(Float.serializer(), input)
 
                     test("deserializes it to the expected float") {
                         result shouldBe 123.0f
@@ -199,7 +199,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable integer") {
-                    val result = Yaml.default.decodeFromString(Int.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Int.serializer().nullable, input)
 
                     test("deserializes it to the expected integer") {
                         result shouldBe 123
@@ -207,7 +207,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable long") {
-                    val result = Yaml.default.decodeFromString(Long.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Long.serializer().nullable, input)
 
                     test("deserializes it to the expected long") {
                         result shouldBe 123
@@ -215,7 +215,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable short") {
-                    val result = Yaml.default.decodeFromString(Short.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Short.serializer().nullable, input)
 
                     test("deserializes it to the expected short") {
                         result shouldBe 123
@@ -223,7 +223,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable byte") {
-                    val result = Yaml.default.decodeFromString(Byte.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Byte.serializer().nullable, input)
 
                     test("deserializes it to the expected byte") {
                         result shouldBe 123
@@ -231,7 +231,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable double") {
-                    val result = Yaml.default.decodeFromString(Double.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Double.serializer().nullable, input)
 
                     test("deserializes it to the expected double") {
                         result shouldBe 123.0
@@ -239,7 +239,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable float") {
-                    val result = Yaml.default.decodeFromString(Float.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Float.serializer().nullable, input)
 
                     test("deserializes it to the expected float") {
                         result shouldBe 123.0f
@@ -251,7 +251,7 @@ class YamlScalarReadingTest :
                 val input = "true"
 
                 context("parsing that input as a boolean") {
-                    val result = Yaml.default.decodeFromString(Boolean.serializer(), input)
+                    val result = Yaml.decodeFromString(Boolean.serializer(), input)
 
                     test("deserializes it to the expected boolean value") {
                         result shouldBe true
@@ -259,7 +259,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable boolean") {
-                    val result = Yaml.default.decodeFromString(Boolean.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Boolean.serializer().nullable, input)
 
                     test("deserializes it to the expected boolean value") {
                         result shouldBe true
@@ -271,7 +271,7 @@ class YamlScalarReadingTest :
                 val input = "c"
 
                 context("parsing that input as a character") {
-                    val result = Yaml.default.decodeFromString(Char.serializer(), input)
+                    val result = Yaml.decodeFromString(Char.serializer(), input)
 
                     test("deserializes it to the expected character value") {
                         result shouldBe 'c'
@@ -279,7 +279,7 @@ class YamlScalarReadingTest :
                 }
 
                 context("parsing that input as a nullable character") {
-                    val result = Yaml.default.decodeFromString(Char.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Char.serializer().nullable, input)
 
                     test("deserializes it to the expected character value") {
                         result shouldBe 'c'
@@ -302,7 +302,7 @@ class YamlScalarReadingTest :
                 val (input, serializer) = fixture
                 context("given the input '$input'") {
                     context("parsing that input as an enumeration value") {
-                        val result = Yaml.default.decodeFromString(serializer, input)
+                        val result = Yaml.decodeFromString(serializer, input)
 
                         test("deserializes it to the expected enumeration value") {
                             result shouldBe expectedValue
@@ -313,7 +313,7 @@ class YamlScalarReadingTest :
 
             context("parsing an invalid enumeration value") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<YamlScalarFormatException> { Yaml.default.decodeFromString(TestEnum.serializer(), "nonsense") }
+                    val exception = shouldThrow<YamlScalarFormatException> { Yaml.decodeFromString(TestEnum.serializer(), "nonsense") }
 
                     exception.asClue {
                         it.message shouldBe "Value 'nonsense' is not a valid option, permitted choices are: Value1, Value2"
@@ -325,7 +325,8 @@ class YamlScalarReadingTest :
             }
 
             context("parsing case insensitive enumeration value") {
-                val yaml = Yaml(configuration = YamlConfiguration(decodeEnumCaseInsensitive = true))
+                @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+                val yaml = Yaml { decodeEnumCaseInsensitive = true }
 
                 test("deserializes it to the expected enumeration value") {
                     val result = yaml.decodeFromString(TestEnum.serializer(), "value1")
@@ -340,7 +341,7 @@ class YamlScalarReadingTest :
                 }
 
                 test("throws exception with case sensitive configuration") {
-                    val exception = shouldThrow<YamlScalarFormatException> { Yaml.default.decodeFromString(TestEnum.serializer(), "value1") }
+                    val exception = shouldThrow<YamlScalarFormatException> { Yaml.decodeFromString(TestEnum.serializer(), "value1") }
 
                     exception.asClue {
                         it.message shouldBe "Value 'value1' is not a valid option, permitted choices are: Value1, Value2"

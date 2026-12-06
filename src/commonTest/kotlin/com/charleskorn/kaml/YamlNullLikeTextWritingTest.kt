@@ -39,25 +39,29 @@ class YamlNullLikeTextWritingTest :
 
         for (spelling in spellings.values) {
             test("distinguishes the plain null '$spelling' from the same text written as a string") {
-                Yaml.default
+                Yaml
                     .parseToYamlNode("value: $spelling")
                     .yamlMap
                     .get<YamlNode>("value")
                     .shouldBeInstanceOf<YamlNull>()
 
                 for (style in listOf(SingleLineStringStyle.Plain, SingleLineStringStyle.PlainExceptAmbiguous)) {
-                    val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = style))
+                    val yaml = Yaml { singleLineStringStyle = style }
                     val value = mapOf("value" to spelling)
                     val output = yaml.encodeToString(value)
 
-                    Yaml.default.decodeFromString<Map<String, String?>>(output) shouldBe value
+                    Yaml.decodeFromString<Map<String, String?>>(output) shouldBe value
                 }
             }
         }
 
         SingleLineStringStyle.entries.forEach { style ->
             AmbiguousQuoteStyle.entries.forEach { quoteStyle ->
-                val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = style, ambiguousQuoteStyle = quoteStyle))
+                val yaml =
+                    Yaml {
+                        singleLineStringStyle = style
+                        ambiguousQuoteStyle = quoteStyle
+                    }
                 val quote =
                     when (style) {
                         SingleLineStringStyle.SingleQuoted -> "'"
@@ -70,14 +74,14 @@ class YamlNullLikeTextWritingTest :
                         val value = EnumProperty(kind)
                         val output = yaml.encodeToString(value)
                         output shouldBe "kind: $quote$spelling$quote\n"
-                        Yaml.default.decodeFromString<EnumProperty>(output) shouldBe value
+                        Yaml.decodeFromString<EnumProperty>(output) shouldBe value
 
                         val nullable = NullableEnumProperty(kind)
-                        Yaml.default.decodeFromString<NullableEnumProperty>(yaml.encodeToString(nullable)) shouldBe nullable
+                        Yaml.decodeFromString<NullableEnumProperty>(yaml.encodeToString(nullable)) shouldBe nullable
 
                         val map = mapOf(kind to 1)
                         val mapOutput = yaml.encodeToString(map)
-                        Yaml.default.decodeFromString<Map<NullLikeKind, Int>>(mapOutput) shouldBe map
+                        Yaml.decodeFromString<Map<NullLikeKind, Int>>(mapOutput) shouldBe map
                         mapOutput shouldBe (if (spelling.isEmpty()) "? $quote$quote\n: 1" else "$quote$spelling$quote: 1") + "\n"
                     }
                 }
@@ -86,42 +90,46 @@ class YamlNullLikeTextWritingTest :
                     for (spelling in spellings.values) {
                         val map = mapOf(spelling to spelling)
                         val output = yaml.encodeToString(map)
-                        Yaml.default.decodeFromString<Map<String, String>>(output) shouldBe map
-                        Yaml.default.decodeFromString<Map<String, String?>>(output) shouldBe map
+                        Yaml.decodeFromString<Map<String, String>>(output) shouldBe map
+                        Yaml.decodeFromString<Map<String, String?>>(output) shouldBe map
                         output shouldBe (if (spelling.isEmpty()) "? $quote$quote\n: $quote$quote" else "$quote$spelling$quote: $quote$spelling$quote") + "\n"
 
                         val scalarOutput = yaml.encodeToString(spelling)
-                        Yaml.default.decodeFromString<String>(scalarOutput) shouldBe spelling
-                        Yaml.default.decodeFromString<String?>(scalarOutput) shouldBe spelling
+                        Yaml.decodeFromString<String>(scalarOutput) shouldBe spelling
+                        Yaml.decodeFromString<String?>(scalarOutput) shouldBe spelling
                     }
                 }
 
                 test("round trips a null-like character as a value and a map key with $style and $quoteStyle") {
                     val output = yaml.encodeToString(mapOf('~' to '~'))
                     output shouldBe "$quote~$quote: $quote~$quote\n"
-                    Yaml.default.decodeFromString<Map<Char, Char>>(output) shouldBe mapOf('~' to '~')
+                    Yaml.decodeFromString<Map<Char, Char>>(output) shouldBe mapOf('~' to '~')
                 }
 
                 test("round trips null-like YamlNode text with $style and $quoteStyle") {
-                    val node = Yaml.default.parseToYamlNode("\"NULL\": \"Null\"")
+                    val node = Yaml.parseToYamlNode("\"NULL\": \"Null\"")
                     val output = yaml.encodeToString(YamlNode.serializer(), node)
                     output shouldBe "${quote}NULL$quote: ${quote}Null$quote\n"
-                    Yaml.default.parseToYamlNode(output).equivalentContentTo(node) shouldBe true
+                    Yaml.parseToYamlNode(output).equivalentContentTo(node) shouldBe true
                 }
             }
         }
 
         test("keeps real nulls distinct from null-like enum and string values") {
-            val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = SingleLineStringStyle.Plain))
+            val yaml = Yaml { singleLineStringStyle = SingleLineStringStyle.Plain }
             val value = NullableEnumProperty(null)
             yaml.encodeToString(value) shouldBe "kind: null\n"
-            Yaml.default.decodeFromString<NullableEnumProperty>(yaml.encodeToString(value)) shouldBe value
+            Yaml.decodeFromString<NullableEnumProperty>(yaml.encodeToString(value)) shouldBe value
             val strings = listOf("NULL", null, "Null", "null", "~", "")
-            Yaml.default.decodeFromString<List<String?>>(yaml.encodeToString(strings)) shouldBe strings
+            Yaml.decodeFromString<List<String?>>(yaml.encodeToString(strings)) shouldBe strings
         }
 
         test("uses PlainExceptAmbiguous quoting for numeric and boolean enum names and characters") {
-            val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous, ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted))
+            val yaml =
+                Yaml {
+                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous
+                    ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted
+                }
             yaml.encodeToString(OtherKind.Number) shouldBe "'123'\n"
             yaml.encodeToString(OtherKind.Boolean) shouldBe "'true'\n"
             yaml.encodeToString(OtherKind.Ordinary) shouldBe "Ordinary\n"

@@ -28,7 +28,7 @@ class JvmYamlReadingTest :
         describe("JVM-specific extensions for YAML reading") {
             describe("parsing from a stream") {
                 val input = "123"
-                val result = Yaml.default.decodeFromStream(Int.serializer(), input.byteInputStream())
+                val result = Yaml.decodeFromStream(Int.serializer(), input.byteInputStream())
 
                 it("successfully deserializes values from a stream") {
                     result shouldBe 123
@@ -37,7 +37,7 @@ class JvmYamlReadingTest :
 
             describe("parsing from a stream via generic extension function") {
                 val input = "123"
-                val result = Yaml.default.decodeFromStream<Int>(input.byteInputStream())
+                val result = Yaml.decodeFromStream<Int>(input.byteInputStream())
 
                 it("successfully deserializes values from a stream") {
                     result shouldBe 123
@@ -46,7 +46,7 @@ class JvmYamlReadingTest :
 
             describe("parsing into a YamlNode from a string") {
                 val input = "123"
-                val result = Yaml.default.parseToYamlNode(input)
+                val result = Yaml.parseToYamlNode(input)
 
                 it("successfully deserializes values from a string") {
                     result shouldBe YamlScalar("123", YamlPath.root)
@@ -55,7 +55,7 @@ class JvmYamlReadingTest :
 
             describe("parsing into a YamlNode from a stream") {
                 val input = "123"
-                val result = Yaml.default.parseToYamlNode(input.byteInputStream())
+                val result = Yaml.parseToYamlNode(input.byteInputStream())
 
                 it("successfully deserializes values from a stream") {
                     result shouldBe YamlScalar("123", YamlPath.root)

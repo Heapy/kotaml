@@ -77,9 +77,7 @@ class YamlReadingTest :
 
                 context("deserializing a snake_case serial name using YamlNamingStrategy.SnakeCase") {
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.SnakeCase),
-                        ).decodeFromString(NamingStrategyTestData.serializer(), "serial_name: value")
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.SnakeCase }.decodeFromString(NamingStrategyTestData.serializer(), "serial_name: value")
 
                     test("correctly serializes into the data class") {
                         output shouldBe NamingStrategyTestData("value")
@@ -88,9 +86,7 @@ class YamlReadingTest :
 
                 context("deserializing a PascalCase serial name using YamlNamingStrategy.PascalCase") {
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.PascalCase),
-                        ).decodeFromString(NamingStrategyTestData.serializer(), "SerialName: value")
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.PascalCase }.decodeFromString(NamingStrategyTestData.serializer(), "SerialName: value")
 
                     test("correctly serializes into the data class") {
                         output shouldBe NamingStrategyTestData("value")
@@ -99,9 +95,7 @@ class YamlReadingTest :
 
                 context("deserializing a camelCase serial name using YamlNamingStrategy.CamelCase") {
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.CamelCase),
-                        ).decodeFromString(NamingStrategyTestData.serializer(), "serialName: value")
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.CamelCase }.decodeFromString(NamingStrategyTestData.serializer(), "serialName: value")
 
                     test("correctly serializes into the data class") {
                         output shouldBe NamingStrategyTestData("value")
@@ -119,7 +113,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as a list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(String.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(String.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf("thing1", "thing2", "thing3")
@@ -127,7 +121,7 @@ class YamlReadingTest :
                     }
 
                     context("parsing that input as a nullable list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(String.serializer()).nullable, input)
+                        val result = Yaml.decodeFromString(ListSerializer(String.serializer()).nullable, input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf("thing1", "thing2", "thing3")
@@ -136,7 +130,7 @@ class YamlReadingTest :
 
                     context("parsing that input with a serializer that uses YAML location information when throwing exceptions") {
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<LocationInformationException> { Yaml.default.decodeFromString(ListSerializer(LocationThrowingSerializer), input) }
+                            val exception = shouldThrow<LocationInformationException> { Yaml.decodeFromString(ListSerializer(LocationThrowingSerializer), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Serializer called with location (1, 3) and path: [0]"
@@ -154,7 +148,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as a list of integers") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Int.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Int.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf(123, 45, 6)
@@ -162,7 +156,7 @@ class YamlReadingTest :
                     }
 
                     context("parsing that input as a list of longs") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Long.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Long.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf(123L, 45, 6)
@@ -170,7 +164,7 @@ class YamlReadingTest :
                     }
 
                     context("parsing that input as a list of shorts") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Short.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Short.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf(123.toShort(), 45, 6)
@@ -178,7 +172,7 @@ class YamlReadingTest :
                     }
 
                     context("parsing that input as a list of bytes") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Byte.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Byte.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf(123.toByte(), 45, 6)
@@ -186,7 +180,7 @@ class YamlReadingTest :
                     }
 
                     context("parsing that input as a list of doubles") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Double.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Double.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf(123.0, 45.0, 6.0)
@@ -194,7 +188,7 @@ class YamlReadingTest :
                     }
 
                     context("parsing that input as a list of floats") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Float.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Float.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf(123.0f, 45.0f, 6.0f)
@@ -210,7 +204,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as a list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Boolean.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Boolean.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf(true, false)
@@ -226,7 +220,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as a list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(TestEnum.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(TestEnum.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf(TestEnum.Value1, TestEnum.Value2)
@@ -242,7 +236,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as a list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Char.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Char.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf('a', 'b')
@@ -258,7 +252,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as a list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(String.serializer().nullable), input)
+                        val result = Yaml.decodeFromString(ListSerializer(String.serializer().nullable), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe listOf("thing1", null)
@@ -274,7 +268,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as a list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(ListSerializer(String.serializer())), input)
+                        val result = Yaml.decodeFromString(ListSerializer(ListSerializer(String.serializer())), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe
@@ -294,7 +288,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as a list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(SimpleStructure.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(SimpleStructure.serializer()), input)
 
                         test("deserializes it to the expected value") {
                             result shouldBe
@@ -319,7 +313,7 @@ class YamlReadingTest :
                     """.trimIndent()
 
                 context("parsing that input as a list node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedList.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedList.serializer(), input)
                     val resultList = result.node.items.map { if (it is YamlNull) null else it.yamlScalar.toDouble() }
 
                     test("deserializes list") {
@@ -328,7 +322,7 @@ class YamlReadingTest :
                 }
 
                 context("parsing that input as a node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedNode.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedNode.serializer(), input)
 
                     test("deserializes node to list") {
                         result.node.shouldBeInstanceOf<YamlList>()
@@ -361,7 +355,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(ComplexStructure.serializer(), input)
+                        val result = Yaml.decodeFromString(ComplexStructure.serializer(), input)
 
                         test("deserializes it to a Kotlin object") {
                             result shouldBe
@@ -399,7 +393,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(ComplexStructure.serializer(), input)
+                        val result = Yaml.decodeFromString(ComplexStructure.serializer(), input)
 
                         test("deserializes it to a Kotlin object") {
                             result shouldBe
@@ -436,7 +430,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(ComplexStructure.serializer(), input)
+                        val result = Yaml.decodeFromString(ComplexStructure.serializer(), input)
 
                         test("deserializes it to a Kotlin object") {
                             result shouldBe
@@ -466,7 +460,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(Team.serializer(), input)
+                        val result = Yaml.decodeFromString(Team.serializer(), input)
 
                         test("deserializes it to a Kotlin object") {
                             result shouldBe Team(listOf("Alex", "Jamie"))
@@ -484,7 +478,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(NestedObjects.serializer(), input)
+                        val result = Yaml.decodeFromString(NestedObjects.serializer(), input)
 
                         test("deserializes it to a Kotlin object") {
                             result shouldBe NestedObjects(SimpleStructure("Alex"), SimpleStructure("Jamie"))
@@ -502,7 +496,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(NestedObjects.serializer(), input)
+                        val result = Yaml.decodeFromString(NestedObjects.serializer(), input)
 
                         test("deserializes it to a Kotlin object") {
                             result shouldBe NestedObjects(SimpleStructure("Alex"), SimpleStructure("Jamie"))
@@ -519,7 +513,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input as list") {
-                        val result = Yaml.default.decodeFromString(ListSerializer(Int.serializer()), input)
+                        val result = Yaml.decodeFromString(ListSerializer(Int.serializer()), input)
                         test("deserializes it to a list ignoring the tag") {
                             result shouldBe listOf(5, 3)
                         }
@@ -527,7 +521,7 @@ class YamlReadingTest :
 
                     context("parsing that input with a serializer that uses YAML location information when throwing exceptions") {
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<LocationInformationException> { Yaml.default.decodeFromString(LocationThrowingSerializer, input) }
+                            val exception = shouldThrow<LocationInformationException> { Yaml.decodeFromString(LocationThrowingSerializer, input) }
 
                             exception.asClue {
                                 it.message shouldBe "Serializer called with location (1, 1) and path: <root>"
@@ -545,7 +539,7 @@ class YamlReadingTest :
 
                     context("parsing that input as map") {
                         val result =
-                            Yaml.default.decodeFromString(
+                            Yaml.decodeFromString(
                                 MapSerializer(String.serializer(), String.serializer()),
                                 input,
                             )
@@ -556,7 +550,7 @@ class YamlReadingTest :
 
                     context("parsing that input with a serializer that uses YAML location information when throwing exceptions") {
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<LocationInformationException> { Yaml.default.decodeFromString(LocationThrowingMapSerializer, input) }
+                            val exception = shouldThrow<LocationInformationException> { Yaml.decodeFromString(LocationThrowingMapSerializer, input) }
 
                             exception.asClue {
                                 it.message shouldBe "Serializer called with location (1, 1) and path: <root>"
@@ -581,7 +575,7 @@ class YamlReadingTest :
 
                     context("parsing that input") {
                         test("throws an appropriate exception") {
-                            val exception = shouldThrow<MissingRequiredPropertyException> { Yaml.default.decodeFromString(ComplexStructure.serializer(), input) }
+                            val exception = shouldThrow<MissingRequiredPropertyException> { Yaml.decodeFromString(ComplexStructure.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Property 'string' is required but it is missing."
@@ -602,7 +596,7 @@ class YamlReadingTest :
 
                     context("parsing that input") {
                         test("throws an appropriate exception") {
-                            val exception = shouldThrow<UnknownPropertyException> { Yaml.default.decodeFromString(ComplexStructure.serializer(), input) }
+                            val exception = shouldThrow<UnknownPropertyException> { Yaml.decodeFromString(ComplexStructure.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Unknown property 'abc123'. Known properties are: boolean, byte, char, double, enum, float, int, long, nullable, short, string"
@@ -624,9 +618,7 @@ class YamlReadingTest :
                             test("throws an exception") {
                                 val exception =
                                     shouldThrow<UnknownPropertyException> {
-                                        Yaml(
-                                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.SnakeCase),
-                                        ).decodeFromString(NestedObjects.serializer(), input)
+                                        Yaml { yamlNamingStrategy = YamlNamingStrategy.SnakeCase }.decodeFromString(NestedObjects.serializer(), input)
                                     }
 
                                 exception.asClue {
@@ -648,9 +640,7 @@ class YamlReadingTest :
                             test("throws an exception") {
                                 val exception =
                                     shouldThrow<UnknownPropertyException> {
-                                        Yaml(
-                                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.SnakeCase),
-                                        ).decodeFromString(NestedObjects.serializer(), input)
+                                        Yaml { yamlNamingStrategy = YamlNamingStrategy.SnakeCase }.decodeFromString(NestedObjects.serializer(), input)
                                     }
 
                                 exception.asClue {
@@ -683,7 +673,7 @@ class YamlReadingTest :
 
                             context("parsing that input") {
                                 test("throws an appropriate exception") {
-                                    val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(ComplexStructure.serializer(), input) }
+                                    val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(ComplexStructure.serializer(), input) }
 
                                     exception.asClue {
                                         it.message shouldBe "Value for '$fieldName' is invalid: $errorMessage"
@@ -704,7 +694,7 @@ class YamlReadingTest :
 
                     context("parsing that input") {
                         test("throws an appropriate exception") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(SimpleStructure.serializer(), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(SimpleStructure.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'name' is invalid: Unexpected null or empty value for non-null field."
@@ -723,7 +713,7 @@ class YamlReadingTest :
 
                     context("parsing that input") {
                         test("throws an appropriate exception") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(NestedObjects.serializer(), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(NestedObjects.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'firstPerson' is invalid: Unexpected null or empty value for non-null field."
@@ -742,7 +732,7 @@ class YamlReadingTest :
                     val input = "firstPerson: null"
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(NullableNestedObject.serializer(), input)
+                        val result = Yaml.decodeFromString(NullableNestedObject.serializer(), input)
 
                         test("deserializes it to a Kotlin object") {
                             result shouldBe NullableNestedObject(null)
@@ -755,7 +745,7 @@ class YamlReadingTest :
 
                     context("parsing that input") {
                         test("throws an appropriate exception") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(Team.serializer(), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(Team.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'members' is invalid: Unexpected null or empty value for non-null field."
@@ -773,7 +763,7 @@ class YamlReadingTest :
                     val input = "members: null"
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(NullableNestedList.serializer(), input)
+                        val result = Yaml.decodeFromString(NullableNestedList.serializer(), input)
 
                         test("deserializes it to a Kotlin object") {
                             result shouldBe NullableNestedList(null)
@@ -786,7 +776,7 @@ class YamlReadingTest :
 
                     context("parsing that input with a serializer that uses YAML location information when throwing exceptions") {
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<LocationInformationException> { Yaml.default.decodeFromString(StructureWithLocationThrowingSerializer.serializer(), input) }
+                            val exception = shouldThrow<LocationInformationException> { Yaml.decodeFromString(StructureWithLocationThrowingSerializer.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Serializer called with location (1, 8) and path: value"
@@ -803,7 +793,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing that input") {
-                        val result = Yaml.default.decodeFromString(MapSerializer(String.serializer(), String.serializer()), input)
+                        val result = Yaml.decodeFromString(MapSerializer(String.serializer(), String.serializer()), input)
 
                         test("deserializes it to a Kotlin map") {
                             result shouldBe
@@ -816,7 +806,7 @@ class YamlReadingTest :
 
                     context("parsing that input with a serializer for the key that uses YAML location information when throwing exceptions") {
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<LocationInformationException> { Yaml.default.decodeFromString(MapSerializer(LocationThrowingSerializer, String.serializer()), input) }
+                            val exception = shouldThrow<LocationInformationException> { Yaml.decodeFromString(MapSerializer(LocationThrowingSerializer, String.serializer()), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Serializer called with location (1, 1) and path: SOME_ENV_VAR"
@@ -826,7 +816,7 @@ class YamlReadingTest :
 
                     context("parsing that input with a serializer for the value that uses YAML location information when throwing exceptions") {
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<LocationInformationException> { Yaml.default.decodeFromString(MapSerializer(String.serializer(), LocationThrowingSerializer), input) }
+                            val exception = shouldThrow<LocationInformationException> { Yaml.decodeFromString(MapSerializer(String.serializer(), LocationThrowingSerializer), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Serializer called with location (1, 15) and path: SOME_ENV_VAR"
@@ -844,8 +834,11 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing anchors and aliases is disabled") {
-                        val configuration = YamlConfiguration(extensionDefinitionPrefix = ".", anchorsAndAliases = AnchorsAndAliases.Forbidden)
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml =
+                            Yaml {
+                                extensionDefinitionPrefix = "."
+                                anchorsAndAliases = AnchorsAndAliases.Forbidden
+                            }
 
                         test("throws an appropriate exception") {
                             val exception = shouldThrow<ForbiddenAnchorOrAliasException> { yaml.decodeFromString(SimpleStructure.serializer(), input) }
@@ -859,8 +852,11 @@ class YamlReadingTest :
                     }
 
                     context("parsing anchors and aliases is enabled") {
-                        val configuration = YamlConfiguration(extensionDefinitionPrefix = ".", anchorsAndAliases = AnchorsAndAliases.Permitted())
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml =
+                            Yaml {
+                                extensionDefinitionPrefix = "."
+                                anchorsAndAliases = AnchorsAndAliases.Permitted()
+                            }
                         val result = yaml.decodeFromString(SimpleStructure.serializer(), input)
 
                         test("deserializes it to a Kotlin object, replacing the reference to the extension with the extension") {
@@ -878,8 +874,11 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("parsing anchors and aliases is disabled") {
-                        val configuration = YamlConfiguration(extensionDefinitionPrefix = ".", anchorsAndAliases = AnchorsAndAliases.Forbidden)
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml =
+                            Yaml {
+                                extensionDefinitionPrefix = "."
+                                anchorsAndAliases = AnchorsAndAliases.Forbidden
+                            }
 
                         test("throws an appropriate exception") {
                             val exception = shouldThrow<ForbiddenAnchorOrAliasException> { yaml.decodeFromString(Team.serializer(), input) }
@@ -893,8 +892,11 @@ class YamlReadingTest :
                     }
 
                     context("parsing anchors and aliases is enabled, max aliases count 0") {
-                        val configuration = YamlConfiguration(extensionDefinitionPrefix = ".", anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 0u))
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml =
+                            Yaml {
+                                extensionDefinitionPrefix = "."
+                                anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 0u)
+                            }
 
                         test("throws an appropriate exception") {
                             val exception = shouldThrow<ForbiddenAnchorOrAliasException> { yaml.decodeFromString(Team.serializer(), input) }
@@ -908,8 +910,11 @@ class YamlReadingTest :
                     }
 
                     context("parsing anchors and aliases is enabled, max aliases count 1") {
-                        val configuration = YamlConfiguration(extensionDefinitionPrefix = ".", anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 1u))
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml =
+                            Yaml {
+                                extensionDefinitionPrefix = "."
+                                anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 1u)
+                            }
 
                         test("throws an appropriate exception") {
                             val exception = shouldThrow<ForbiddenAnchorOrAliasException> { yaml.decodeFromString(Team.serializer(), input) }
@@ -923,8 +928,11 @@ class YamlReadingTest :
                     }
 
                     context("parsing anchors and aliases is enabled, max aliases count 2") {
-                        val configuration = YamlConfiguration(extensionDefinitionPrefix = ".", anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 2u))
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml =
+                            Yaml {
+                                extensionDefinitionPrefix = "."
+                                anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 2u)
+                            }
                         val result = yaml.decodeFromString(Team.serializer(), input)
 
                         test("deserializes it to a Kotlin object, replacing the reference to the extension with the extension") {
@@ -933,8 +941,11 @@ class YamlReadingTest :
                     }
 
                     context("parsing anchors and aliases is enabled, max aliases count null") {
-                        val configuration = YamlConfiguration(extensionDefinitionPrefix = ".", anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = null))
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml =
+                            Yaml {
+                                extensionDefinitionPrefix = "."
+                                anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = null)
+                            }
                         val result = yaml.decodeFromString(Team.serializer(), input)
 
                         test("deserializes it to a Kotlin object, replacing the reference to the extension with the extension") {
@@ -943,8 +954,11 @@ class YamlReadingTest :
                     }
 
                     context("parsing anchors and aliases is enabled, billion laughs is prevented by default") {
-                        val configuration = YamlConfiguration(extensionDefinitionPrefix = ".", anchorsAndAliases = AnchorsAndAliases.Permitted())
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml =
+                            Yaml {
+                                extensionDefinitionPrefix = "."
+                                anchorsAndAliases = AnchorsAndAliases.Permitted()
+                            }
 
                         test("throws an appropriate exception") {
                             val exception =
@@ -982,8 +996,7 @@ class YamlReadingTest :
                         """.trimIndent()
 
                     context("given strict mode is enabled") {
-                        val configuration = YamlConfiguration(strictMode = true)
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml = Yaml { strictMode = true }
 
                         context("parsing that input") {
                             test("throws an appropriate exception") {
@@ -1000,8 +1013,7 @@ class YamlReadingTest :
                     }
 
                     context("given strict mode is disabled") {
-                        val configuration = YamlConfiguration(strictMode = false)
-                        val yaml = Yaml(configuration = configuration)
+                        val yaml = Yaml { strictMode = false }
 
                         context("parsing that input") {
                             test("ignores the extra field and returns a deserialised object") {
@@ -1017,7 +1029,7 @@ class YamlReadingTest :
                         host: "db.test.com"
                         """.trimIndent()
 
-                    val result = Yaml.default.decodeFromString(Database.serializer().nullable, input)
+                    val result = Yaml.decodeFromString(Database.serializer().nullable, input)
 
                     test("deserializes it to the expected object") {
                         result shouldBe Database("db.test.com")
@@ -1043,7 +1055,7 @@ class YamlReadingTest :
                     """.trimIndent()
 
                 context("parsing that input as a map node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedMap.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedMap.serializer(), input)
 
                     test("deserializes map") {
                         result.node.entries shouldHaveSize 5
@@ -1066,7 +1078,7 @@ class YamlReadingTest :
                 }
 
                 context("parsing that input as a node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedNode.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedNode.serializer(), input)
 
                     test("deserializes node to map") {
                         result.node.shouldBeInstanceOf<YamlMap>()
@@ -1087,7 +1099,11 @@ class YamlReadingTest :
 
             context("parsing polymorphic values") {
                 context("given tags are used to store the type information") {
-                    val polymorphicYaml = Yaml(serializersModule = polymorphicModule, configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Tag))
+                    val polymorphicYaml =
+                        Yaml {
+                            serializersModule = polymorphicModule
+                            polymorphismStyle = PolymorphismStyle.Tag
+                        }
 
                     context("given some input where the value should be a sealed class") {
                         val input =
@@ -1398,7 +1414,11 @@ class YamlReadingTest :
                 }
 
                 context("given a property is used to store the type information") {
-                    val polymorphicYaml = Yaml(serializersModule = polymorphicModule, configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Property))
+                    val polymorphicYaml =
+                        Yaml {
+                            serializersModule = polymorphicModule
+                            polymorphismStyle = PolymorphismStyle.Property
+                        }
 
                     context("given some input where the value should be a sealed class") {
                         val input =
@@ -1617,7 +1637,12 @@ class YamlReadingTest :
                 }
 
                 context("given a custom property name is used to store the type information") {
-                    val polymorphicYaml = Yaml(serializersModule = polymorphicModule, configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Property, polymorphismPropertyName = "kind"))
+                    val polymorphicYaml =
+                        Yaml {
+                            serializersModule = polymorphicModule
+                            polymorphismStyle = PolymorphismStyle.Property
+                            polymorphismPropertyName = "kind"
+                        }
 
                     context("given some input where the value should be a sealed class") {
                         val input =
@@ -1836,7 +1861,11 @@ class YamlReadingTest :
                 }
 
                 context("given polymorphic inputs when PolymorphismStyle.None is used") {
-                    val polymorphicYaml = Yaml(serializersModule = polymorphicModule, configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.None))
+                    val polymorphicYaml =
+                        Yaml {
+                            serializersModule = polymorphicModule
+                            polymorphismStyle = PolymorphismStyle.None
+                        }
 
                     context("given tagged input") {
                         val input =
@@ -1889,7 +1918,7 @@ class YamlReadingTest :
                     """.trimIndent()
 
                 context("parsing that input as a tagged node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedTaggedNode.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedTaggedNode.serializer(), input)
 
                     test("deserializes tagged node") {
                         result.node.tag shouldBe "!testtag"
@@ -1899,7 +1928,7 @@ class YamlReadingTest :
                 }
 
                 context("parsing that input as a node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedNode.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedNode.serializer(), input)
 
                     test("deserializes node to tagged node") {
                         result.node.shouldBeInstanceOf<YamlTaggedNode>()
@@ -1930,7 +1959,7 @@ class YamlReadingTest :
                         }
 
                     val module = serializersModuleOf(Inner::class, contextSerializer)
-                    val parser = Yaml(serializersModule = module)
+                    val parser = Yaml { serializersModule = module }
 
                     val input =
                         """
@@ -1968,7 +1997,7 @@ class YamlReadingTest :
                         }
 
                     val module = serializersModuleOf(Inner::class, contextSerializer)
-                    val parser = Yaml(serializersModule = module)
+                    val parser = Yaml { serializersModule = module }
 
                     val input =
                         """
@@ -2011,7 +2040,7 @@ class YamlReadingTest :
                         }
 
                     val module = serializersModuleOf(Inner::class, contextSerializer)
-                    val parser = Yaml(serializersModule = module)
+                    val parser = Yaml { serializersModule = module }
 
                     val input =
                         """
@@ -2054,7 +2083,7 @@ class YamlReadingTest :
 
                         context("parsing that input as $description") {
                             test("throws an exception with the correct location information") {
-                                val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(serializer, input) }
+                                val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(serializer, input) }
 
                                 exception.asClue {
                                     it.message shouldBe "Expected $expectedErrorMessage, but got a list"
@@ -2074,7 +2103,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(MapSerializer(String.serializer(), String.serializer()), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(MapSerializer(String.serializer(), String.serializer()), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'key' is invalid: Expected a string, but got a list"
@@ -2093,7 +2122,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(ComplexStructure.serializer(), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(ComplexStructure.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'string' is invalid: Expected a string, but got a list"
@@ -2111,7 +2140,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(ListSerializer(String.serializer()), input) }
+                            val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(ListSerializer(String.serializer()), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Expected a string, but got a list"
@@ -2142,7 +2171,7 @@ class YamlReadingTest :
 
                         context("parsing that input as $description") {
                             test("throws an exception with the correct location information") {
-                                val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(serializer, input) }
+                                val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(serializer, input) }
 
                                 exception.asClue {
                                     it.message shouldBe "Expected $expectedErrorMessage, but got a map"
@@ -2162,7 +2191,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(MapSerializer(String.serializer(), String.serializer()), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(MapSerializer(String.serializer(), String.serializer()), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'key' is invalid: Expected a string, but got a map"
@@ -2181,7 +2210,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(ComplexStructure.serializer(), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(ComplexStructure.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'string' is invalid: Expected a string, but got a map"
@@ -2199,7 +2228,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(ListSerializer(String.serializer()), input) }
+                            val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(ListSerializer(String.serializer()), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Expected a string, but got a map"
@@ -2221,7 +2250,7 @@ class YamlReadingTest :
 
                         context("parsing that input as $description") {
                             test("throws an exception with the correct location information") {
-                                val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(serializer, input) }
+                                val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(serializer, input) }
 
                                 exception.asClue {
                                     it.message shouldBe "Expected $description, but got a scalar value"
@@ -2240,7 +2269,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(MapSerializer(String.serializer(), ListSerializer(String.serializer())), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(MapSerializer(String.serializer(), ListSerializer(String.serializer())), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'key' is invalid: Expected a list, but got a scalar value"
@@ -2258,7 +2287,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.default.decodeFromString(Team.serializer(), input) }
+                            val exception = shouldThrow<InvalidPropertyValueException> { Yaml.decodeFromString(Team.serializer(), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Value for 'members' is invalid: Expected a list, but got a scalar value"
@@ -2276,7 +2305,7 @@ class YamlReadingTest :
                             """.trimIndent()
 
                         test("throws an exception with the correct location information") {
-                            val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(ListSerializer((ListSerializer(String.serializer()))), input) }
+                            val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(ListSerializer((ListSerializer(String.serializer()))), input) }
 
                             exception.asClue {
                                 it.message shouldBe "Expected a list, but got a scalar value"
@@ -2297,7 +2326,7 @@ class YamlReadingTest :
                 ).forEach { (description, input) ->
                     context("given some input representing a $description") {
                         context("parsing that input using a contextual serializer at the top level") {
-                            val result = Yaml.default.decodeFromString(ContextualSerializer, input)
+                            val result = Yaml.decodeFromString(ContextualSerializer, input)
 
                             test("the serializer receives the top-level object") {
                                 result shouldBe description
@@ -2305,7 +2334,7 @@ class YamlReadingTest :
                         }
 
                         context("parsing that input using a contextual serializer nested within an object") {
-                            val result = Yaml.default.decodeFromString(ObjectWithNestedContextualSerializer.serializer(), "thing: $input")
+                            val result = Yaml.decodeFromString(ObjectWithNestedContextualSerializer.serializer(), "thing: $input")
 
                             test("the serializer receives the correct object") {
                                 result shouldBe ObjectWithNestedContextualSerializer(description)
@@ -2328,7 +2357,7 @@ class YamlReadingTest :
                 ).forEach { (value, serializer) ->
                     context("serializer of ${serializer.descriptor.serialName} delegated with contextual kind") {
                         val delegatedSerializer = DelegatedContextualSerializer(serializer as KSerializer<Any>)
-                        val result = Yaml.default.decodeFromString(delegatedSerializer, value.toString())
+                        val result = Yaml.decodeFromString(delegatedSerializer, value.toString())
                         result shouldBe value
                     }
                 }
@@ -2343,7 +2372,7 @@ class YamlReadingTest :
                         ).forEach { (kind, description) ->
                             context("attempting to begin $description") {
                                 test("throws an exception with the correct location information") {
-                                    val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(ContextualSerializerThatAttemptsToDeserializeIncorrectType(kind), input) }
+                                    val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(ContextualSerializerThatAttemptsToDeserializeIncorrectType(kind), input) }
 
                                     exception.asClue {
                                         it.message shouldBe "Expected $description, but got a map"
@@ -2367,7 +2396,7 @@ class YamlReadingTest :
                         ).forEach { (kind, description) ->
                             context("attempting to begin $kind") {
                                 test("throws an exception with the correct location information") {
-                                    val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(ContextualSerializerThatAttemptsToDeserializeIncorrectType(kind), input) }
+                                    val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(ContextualSerializerThatAttemptsToDeserializeIncorrectType(kind), input) }
 
                                     exception.asClue {
                                         it.message shouldBe "Expected $description, but got a list"
@@ -2391,7 +2420,7 @@ class YamlReadingTest :
                         ).forEach { (kind, description) ->
                             context("attempting to begin $kind") {
                                 test("throws an exception with the correct location information") {
-                                    val exception = shouldThrow<IncorrectTypeException> { Yaml.default.decodeFromString(ContextualSerializerThatAttemptsToDeserializeIncorrectType(kind), input) }
+                                    val exception = shouldThrow<IncorrectTypeException> { Yaml.decodeFromString(ContextualSerializerThatAttemptsToDeserializeIncorrectType(kind), input) }
 
                                     exception.asClue {
                                         it.message shouldBe "Expected $description, but got a scalar value"
@@ -2433,7 +2462,7 @@ class YamlReadingTest :
                             ) = throw UnsupportedOperationException()
                         }
 
-                    val parser = Yaml.default
+                    val parser = Yaml
                     val result = parser.decodeFromString(mapAsListSerializer, input)
 
                     test("decodes the map value as a list using the YamlNode") {
@@ -2451,7 +2480,7 @@ class YamlReadingTest :
                                 host: B
                         """.trimIndent()
 
-                    val parser = Yaml.default
+                    val parser = Yaml
                     val result = parser.decodeFromString(ServerConfig.serializer(), input)
 
                     test("decodes the map value as a list using the YamlNode") {
@@ -2468,7 +2497,7 @@ class YamlReadingTest :
                             - birds
                         """.trimIndent()
 
-                    val result = Yaml.default.decodeFromString(ObjectContainingObjectWithCustomSerializer.serializer(), theInput)
+                    val result = Yaml.decodeFromString(ObjectContainingObjectWithCustomSerializer.serializer(), theInput)
 
                     test("decodes the Yaml as an ObjectContainingObjectWithCustomSerializer") {
                         result shouldBe

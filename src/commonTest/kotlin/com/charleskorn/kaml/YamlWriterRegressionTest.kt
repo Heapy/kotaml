@@ -28,7 +28,11 @@ class YamlWriterRegressionTest :
     FlatFunSpec({
         test("folded wrapping preserves more-indented lines as values and map keys") {
             for (width in listOf(12, 80)) {
-                val yaml = Yaml(configuration = YamlConfiguration(multiLineStringStyle = MultiLineStringStyle.Folded, breakScalarsAt = width))
+                val yaml =
+                    Yaml {
+                        multiLineStringStyle = MultiLineStringStyle.Folded
+                        breakScalarsAt = width
+                    }
                 for (prefix in listOf("", "first\n")) {
                     val value = prefix + " " + "a".repeat(width) + " tail\n"
                     yaml.decodeFromString<String>(yaml.encodeToString(value)) shouldBe value
@@ -40,7 +44,11 @@ class YamlWriterRegressionTest :
         test("preserves merge-like keys and scalar line breaks in every writer style") {
             for (single in SingleLineStringStyle.entries) {
                 for (multi in MultiLineStringStyle.entries) {
-                    val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = single, multiLineStringStyle = multi))
+                    val yaml =
+                        Yaml {
+                            singleLineStringStyle = single
+                            multiLineStringStyle = multi
+                        }
                     for (value in listOf("<<", "\r", "\u0085", "\u2028", "\u2029", "a\u0085b\n", "key:\nvalue")) {
                         yaml.decodeFromString<String>(yaml.encodeToString(value)) shouldBe value
                         val map = mapOf(value to value)

@@ -30,7 +30,7 @@ class YamlEmptyMapKeyReadingTest :
             Triple("flow", "{? : 1}", Location(1, 3)),
         ).forEach { (style, input, location) ->
             test("rejects an empty plain $style key") {
-                val exception = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode(input) }
+                val exception = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode(input) }
 
                 exception.message shouldBe "Property name must not be null. (To use an empty string as a property name, write \"\".)"
                 exception.path shouldBe YamlPath.root.withError(location)
@@ -41,7 +41,7 @@ class YamlEmptyMapKeyReadingTest :
             val input = "outer:\n  ?\n  : 1"
             val parentPath = YamlPath.root.withMapElementKey("outer", Location(1, 1)).withMapElementValue(Location(2, 3))
             val location = Location(2, 4)
-            val exception = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode(input) }
+            val exception = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode(input) }
             exception.message shouldBe "Property name must not be null. (To use an empty string as a property name, write \"\".)"
             exception.path shouldBe parentPath.withError(location)
         }
@@ -50,12 +50,12 @@ class YamlEmptyMapKeyReadingTest :
             val input = "- ?\n  : 1"
             val parentPath = YamlPath.root.withListEntry(0, Location(1, 3))
             val location = Location(1, 4)
-            val exception = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode(input) }
+            val exception = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode(input) }
             exception.message shouldBe "Property name must not be null. (To use an empty string as a property name, write \"\".)"
             exception.path shouldBe parentPath.withError(location)
         }
 
-        val yaml = Yaml.default
+        val yaml = Yaml
 
         for (key in listOf("\"\"", "''", "!!str", "!", "!<tag:yaml.org,2002:str>")) {
             test("reads the explicit empty string key '$key'") {

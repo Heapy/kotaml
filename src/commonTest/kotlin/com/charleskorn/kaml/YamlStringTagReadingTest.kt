@@ -29,7 +29,7 @@ import kotlinx.serialization.encodeToString
 class YamlStringTagReadingTest :
     FlatFunSpec({
         val stringTags = listOf("!!str", "!<tag:yaml.org,2002:str>", "!")
-        val yaml = Yaml.default
+        val yaml = Yaml
         for (tag in stringTags) {
             for (text in listOf("null", "Null", "NULL", "~", "")) {
                 test("reads '$tag $text' as a string") {
@@ -52,14 +52,14 @@ class YamlStringTagReadingTest :
                         .single()
                         .plain shouldBe false
                     val output = yaml.encodeToString(YamlNode.serializer(), node)
-                    Yaml.default.decodeFromString<Map<String, Int>>(output) shouldBe mapOf(text to 1)
+                    Yaml.decodeFromString<Map<String, Int>>(output) shouldBe mapOf(text to 1)
                 }
             }
         }
 
         for (style in SingleLineStringStyle.entries) {
             test("preserves explicitly tagged string text when reserializing with $style") {
-                val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = style))
+                val yaml = Yaml { singleLineStringStyle = style }
                 for (text in listOf("NULL", "Null", "null", "~", "", "True", "0x11", "+07", ".INF", "1e400")) {
                     val node = yaml.parseToYamlNode("!!str $text")
                     val output = yaml.encodeToString(YamlNode.serializer(), node)
@@ -74,32 +74,32 @@ class YamlStringTagReadingTest :
 
         test("uses the expanded tag URI after a TAG directive") {
             val input = "%TAG !s! tag:yaml.org,2002:\n---\nvalue: !s!str NULL"
-            Yaml.default.decodeFromString<TaggedStringProperty>(input) shouldBe TaggedStringProperty("NULL")
+            Yaml.decodeFromString<TaggedStringProperty>(input) shouldBe TaggedStringProperty("NULL")
         }
 
         test("preserves an explicitly tagged string through anchors and aliases") {
-            val yaml = Yaml(configuration = YamlConfiguration(anchorsAndAliases = AnchorsAndAliases.Permitted()))
+            val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
             yaml.decodeFromString<List<String?>>("- &value !!str NULL\n- *value") shouldBe listOf("NULL", "NULL")
         }
 
         test("distinguishes plain nulls from explicitly tagged strings in nullable object properties") {
-            Yaml.default.decodeFromString<TaggedStringProperty>("value: Null") shouldBe TaggedStringProperty(null)
-            Yaml.default.decodeFromString<TaggedStringProperty>("value: NULL") shouldBe TaggedStringProperty(null)
-            Yaml.default.decodeFromString<TaggedStringProperty>("value: !!str NULL") shouldBe TaggedStringProperty("NULL")
-            Yaml.default.decodeFromString<TaggedStringProperty>("value: !!str") shouldBe TaggedStringProperty("")
+            Yaml.decodeFromString<TaggedStringProperty>("value: Null") shouldBe TaggedStringProperty(null)
+            Yaml.decodeFromString<TaggedStringProperty>("value: NULL") shouldBe TaggedStringProperty(null)
+            Yaml.decodeFromString<TaggedStringProperty>("value: !!str NULL") shouldBe TaggedStringProperty("NULL")
+            Yaml.decodeFromString<TaggedStringProperty>("value: !!str") shouldBe TaggedStringProperty("")
         }
 
         test("preserves existing custom-tagged null values and rejects other tagged map keys") {
-            Yaml.default
+            Yaml
                 .parseToYamlNode("!thing")
                 .yamlTaggedNode.innerNode
                 .shouldBeInstanceOf<YamlNull>()
-            Yaml.default
+            Yaml
                 .parseToYamlNode("!!null NULL")
                 .yamlTaggedNode.innerNode
                 .shouldBeInstanceOf<YamlNull>()
             for (input in listOf("!thing NULL: 1", "!!int 1: 2", "!!null NULL: 1", "? !thing\n: 1")) {
-                val exception = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode(input) }
+                val exception = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode(input) }
                 exception.message shouldBe "Only !!str and ! tags are supported on property names."
             }
         }

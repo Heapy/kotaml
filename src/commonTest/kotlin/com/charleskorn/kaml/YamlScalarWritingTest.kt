@@ -32,7 +32,7 @@ class YamlScalarWritingTest :
                 test("keeps non-plain scalar '$content' as a string") {
                     val scalar = YamlScalar(content, YamlPath.root, plain = false)
 
-                    Yaml.default.encodeToString(YamlScalar.serializer(), scalar) shouldBe "\"$content\"\n"
+                    Yaml.encodeToString(YamlScalar.serializer(), scalar) shouldBe "\"$content\"\n"
                 }
             }
 
@@ -46,14 +46,14 @@ class YamlScalarWritingTest :
                         YamlPath.root,
                     )
 
-                Yaml.default.encodeToString(YamlMap.serializer(), map) shouldBe "\"123\": \"value\"\n"
+                Yaml.encodeToString(YamlMap.serializer(), map) shouldBe "\"123\": \"value\"\n"
             }
 
             listOf("1f", "1d", "1F", "1D", "0x1p3", "Infinity", "NaN", "٣", "３", "1_000").forEach { content ->
                 test("keeps non-Core plain scalar '$content' as a string") {
                     val scalar = YamlScalar(content, YamlPath.root, plain = true)
 
-                    Yaml.default.encodeToString(YamlScalar.serializer(), scalar) shouldBe "\"$content\"\n"
+                    Yaml.encodeToString(YamlScalar.serializer(), scalar) shouldBe "\"$content\"\n"
                 }
             }
 
@@ -61,7 +61,7 @@ class YamlScalarWritingTest :
                 test("preserves Core plain scalar '$content'") {
                     val scalar = YamlScalar(content, YamlPath.root, plain = true)
 
-                    Yaml.default.encodeToString(YamlScalar.serializer(), scalar) shouldBe content + "\n"
+                    Yaml.encodeToString(YamlScalar.serializer(), scalar) shouldBe content + "\n"
                 }
             }
 
@@ -77,7 +77,7 @@ class YamlScalarWritingTest :
                 test("keeps the text of Core scalar '$content', which Long and Double cannot hold") {
                     val scalar = YamlScalar(content, YamlPath.root, plain = true)
 
-                    Yaml.default.encodeToString(YamlScalar.serializer(), scalar) shouldBe content + "\n"
+                    Yaml.encodeToString(YamlScalar.serializer(), scalar) shouldBe content + "\n"
                 }
             }
 
@@ -88,20 +88,15 @@ class YamlScalarWritingTest :
                 "\"123\": value" to "\"123\": \"value\"",
             ).forEach { (input, expected) ->
                 test("preserves scalar resolution when parsing and serializing '$input'") {
-                    val parsed = Yaml.default.parseToYamlNode(input)
+                    val parsed = Yaml.parseToYamlNode(input)
 
-                    Yaml.default.encodeToString(YamlNode.serializer(), parsed) shouldBe expected + "\n"
+                    Yaml.encodeToString(YamlNode.serializer(), parsed) shouldBe expected + "\n"
                 }
             }
 
             test("respects an explicitly configured plain string style for a non-plain scalar") {
                 val yaml =
-                    Yaml(
-                        configuration =
-                            YamlConfiguration(
-                                singleLineStringStyle = SingleLineStringStyle.Plain,
-                            ),
-                    )
+                    Yaml { singleLineStringStyle = SingleLineStringStyle.Plain }
                 val scalar = YamlScalar("123", YamlPath.root, plain = false)
 
                 yaml.encodeToString(YamlScalar.serializer(), scalar) shouldBe "123\n"
@@ -109,7 +104,11 @@ class YamlScalarWritingTest :
 
             for (quoteStyle in AmbiguousQuoteStyle.entries) {
                 test("quotes syntax and nulls for already classified string nodes with $quoteStyle") {
-                    val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous, ambiguousQuoteStyle = quoteStyle))
+                    val yaml =
+                        Yaml {
+                            singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous
+                            ambiguousQuoteStyle = quoteStyle
+                        }
                     val quote = if (quoteStyle == AmbiguousQuoteStyle.SingleQuoted) "'" else "\""
 
                     for ((content, expected) in mapOf(
@@ -133,12 +132,7 @@ class YamlScalarWritingTest :
 
         context("serializing strings with PlainExceptAmbiguous") {
             val yaml =
-                Yaml(
-                    configuration =
-                        YamlConfiguration(
-                            singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                        ),
-                )
+                Yaml { singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous }
 
             listOf("123", "true", "1.2", "0x11", ".inf", "null").forEach { content ->
                 test("quotes ambiguous string '$content'") {
@@ -173,17 +167,17 @@ class YamlScalarWritingTest :
                 Double.NaN to ".nan",
             ).forEach { (value, expected) ->
                 test("writes and round trips the double $expected as a Core Schema float") {
-                    val text = Yaml.default.encodeToString(Double.serializer(), value)
+                    val text = Yaml.encodeToString(Double.serializer(), value)
 
                     text shouldBe expected + "\n"
                     resolver.resolve(
-                        Yaml.default
+                        Yaml
                             .parseToYamlNode(text)
                             .yamlScalar.content,
                         implicit = true,
                     ) shouldBe Tag.FLOAT
 
-                    val decoded = Yaml.default.decodeFromString(Double.serializer(), text)
+                    val decoded = Yaml.decodeFromString(Double.serializer(), text)
                     if (value.isNaN()) {
                         decoded.isNaN() shouldBe true
                     } else {
@@ -198,17 +192,17 @@ class YamlScalarWritingTest :
                 Float.NaN to ".nan",
             ).forEach { (value, expected) ->
                 test("writes and round trips the float $expected as a Core Schema float") {
-                    val text = Yaml.default.encodeToString(Float.serializer(), value)
+                    val text = Yaml.encodeToString(Float.serializer(), value)
 
                     text shouldBe expected + "\n"
                     resolver.resolve(
-                        Yaml.default
+                        Yaml
                             .parseToYamlNode(text)
                             .yamlScalar.content,
                         implicit = true,
                     ) shouldBe Tag.FLOAT
 
-                    val decoded = Yaml.default.decodeFromString(Float.serializer(), text)
+                    val decoded = Yaml.decodeFromString(Float.serializer(), text)
                     if (value.isNaN()) {
                         decoded.isNaN() shouldBe true
                     } else {
@@ -228,15 +222,15 @@ class YamlScalarWritingTest :
                 Double.MAX_VALUE,
             ).forEach { value ->
                 test("round trips the double $value") {
-                    val text = Yaml.default.encodeToString(Double.serializer(), value)
+                    val text = Yaml.encodeToString(Double.serializer(), value)
 
-                    Yaml.default.decodeFromString(Double.serializer(), text) shouldBe value
+                    Yaml.decodeFromString(Double.serializer(), text) shouldBe value
                 }
             }
 
             test("keeps the sign of negative zero") {
-                val text = Yaml.default.encodeToString(Double.serializer(), -0.0)
-                val decoded = Yaml.default.decodeFromString(Double.serializer(), text)
+                val text = Yaml.encodeToString(Double.serializer(), -0.0)
+                val decoded = Yaml.decodeFromString(Double.serializer(), text)
 
                 (1.0 / decoded) shouldBe Double.NEGATIVE_INFINITY
             }
@@ -247,9 +241,9 @@ class YamlScalarWritingTest :
                 "v: .nan" to "\"v\": .nan",
             ).forEach { (input, expected) ->
                 test("keeps '$input' a float when the node is re-serialized") {
-                    val node = Yaml.default.parseToYamlNode(input)
+                    val node = Yaml.parseToYamlNode(input)
 
-                    Yaml.default.encodeToString(YamlNode.serializer(), node) shouldBe expected + "\n"
+                    Yaml.encodeToString(YamlNode.serializer(), node) shouldBe expected + "\n"
                 }
             }
         }

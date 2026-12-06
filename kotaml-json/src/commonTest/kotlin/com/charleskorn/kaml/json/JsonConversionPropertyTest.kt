@@ -62,8 +62,8 @@ class JsonConversionPropertyTest :
                     val yaml = original.toYamlNode()
                     yaml.toJsonElement().toString() shouldBe original.toString()
                     assertJsonPaths(original, yaml, "")
-                    val written = Yaml.default.encodeToString<YamlNode>(yaml)
-                    Yaml.default
+                    val written = Yaml.encodeToString<YamlNode>(yaml)
+                    Yaml
                         .parseToYamlNode(written)
                         .toJsonElement()
                         .toString() shouldBe original.toString()
@@ -85,7 +85,7 @@ class JsonConversionPropertyTest :
             test("non-finite policy propagates through nested collections, seed=$seed") {
                 checkAll(config, Arb.element(listOf(".inf", "-.inf", ".nan", ".INF", ".NaN")), Arb.int(0..8)) { literal, wrappers ->
                     val document = "[".repeat(wrappers) + literal + "]".repeat(wrappers)
-                    val node = Yaml.default.parseToYamlNode(document)
+                    val node = Yaml.parseToYamlNode(document)
                     shouldThrow<NonFiniteNumberException> { node.toJsonElement() }.content shouldBe literal
                     node.toJsonElement(NonFiniteNumbers.AS_STRING).toString() shouldBe "[".repeat(wrappers) + JsonPrimitive(literal) + "]".repeat(wrappers)
                     node.toJsonElement(NonFiniteNumbers.AS_NULL).toString() shouldBe "[".repeat(wrappers) + "null" + "]".repeat(wrappers)

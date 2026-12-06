@@ -27,7 +27,7 @@ package com.charleskorn.kaml
  * reading; it does not transform arbitrary map keys or enum values.
  *
  * Implementations should return a stable result for each input and preserve distinct names within
- * an object, so that properties can be decoded unambiguously. Configure it through [YamlConfiguration].
+ * an object, so that properties can be decoded unambiguously. Configure it through [YamlBuilder.yamlNamingStrategy].
  */
 public fun interface YamlNamingStrategy {
     public fun serialNameForYaml(serialName: String): String

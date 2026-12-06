@@ -31,7 +31,7 @@ import kotlinx.serialization.decodeFromString
 
 class YamlLiteralDiagnosticTest :
     FlatFunSpec({
-        val yaml = Yaml(configuration = YamlConfiguration(anchorsAndAliases = AnchorsAndAliases.Permitted()))
+        val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
         for (glob in listOf("*.html", "*.png")) {
             for (layout in listOf("root", "list", "property")) {
                 test("explains scanner alias $glob in $layout without losing its cause or path") {
@@ -128,10 +128,10 @@ class YamlLiteralDiagnosticTest :
             }
         }
         test("explains aliases disabled at a real alias without suggesting aliases for anchors") {
-            val alias = shouldThrow<ForbiddenAnchorOrAliasException> { Yaml.default.decodeFromString<String>("*missing") }
+            val alias = shouldThrow<ForbiddenAnchorOrAliasException> { Yaml.decodeFromString<String>("*missing") }
             alias.message shouldContain "In YAML, '*' starts an alias. If you meant literal text, put it in quotes."
             alias.path shouldBe YamlPath.root
-            val anchor = shouldThrow<ForbiddenAnchorOrAliasException> { Yaml.default.decodeFromString<String>("&defined value") }
+            val anchor = shouldThrow<ForbiddenAnchorOrAliasException> { Yaml.decodeFromString<String>("&defined value") }
             anchor.message shouldNotContain "If you meant literal text"
         }
         for (input in listOf("&.html value", "[one, two", "!<unfinished", "value: [broken", "'*.html': [broken")) {
@@ -198,7 +198,7 @@ class YamlLiteralDiagnosticTest :
             yaml.decodeFromString<String>("!!str null") shouldBe "null"
         }
         test("polymorphic tags retain dispatch and unknown-type diagnostics") {
-            val tagged = Yaml(configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Tag))
+            val tagged = Yaml { polymorphismStyle = PolymorphismStyle.Tag }
             tagged.decodeFromString<DiagnosticBase>("!<diagnostic> {value: text}") shouldBe DiagnosticSubtype("text")
             shouldThrow<UnknownPolymorphicTypeException> { yaml.decodeFromString<DiagnosticBase>("!.git") }
         }

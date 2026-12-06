@@ -39,7 +39,7 @@ class YamlParserFailureTest :
     FlatFunSpec({
         for (typed in listOf(false, true)) {
             test("classifies the input limit as malformed YAML with its cause, typed=$typed") {
-                val yaml = Yaml(configuration = YamlConfiguration(codePointLimit = 8))
+                val yaml = Yaml { codePointLimit = 8 }
                 val error =
                     shouldThrow<MalformedYamlException> {
                         if (typed) yaml.decodeFromString<String>("abcdefghi\n") else yaml.parseToYamlNode("abcdefghi\n")
@@ -52,7 +52,7 @@ class YamlParserFailureTest :
             test("classifies invalid controls and preserves their offset, typed=$typed") {
                 val error =
                     shouldThrow<MalformedYamlException> {
-                        if (typed) Yaml.default.decodeFromString<String>("abc\u0001") else Yaml.default.parseToYamlNode("abc\u0001")
+                        if (typed) Yaml.decodeFromString<String>("abc\u0001") else Yaml.parseToYamlNode("abc\u0001")
                     }
                 val cause = error.cause.shouldBeInstanceOf<ReaderException>()
                 cause.codePoint shouldBe 1
@@ -66,7 +66,7 @@ class YamlParserFailureTest :
                 val error =
                     shouldThrow<MalformedYamlException> {
                         val document = "%YAML 2.0\n---\nvalue"
-                        if (typed) Yaml.default.decodeFromString<String>(document) else Yaml.default.parseToYamlNode(document)
+                        if (typed) Yaml.decodeFromString<String>(document) else Yaml.parseToYamlNode(document)
                     }
                 error.cause.shouldBeInstanceOf<YamlVersionException>()
                 error.message.shouldContain("Unsupported YAML version")
@@ -76,7 +76,7 @@ class YamlParserFailureTest :
             test("keeps marked syntax diagnostics and original cause, typed=$typed") {
                 val error =
                     shouldThrow<MalformedYamlException> {
-                        if (typed) Yaml.default.decodeFromString<List<String>>("[one, two") else Yaml.default.parseToYamlNode("[one, two")
+                        if (typed) Yaml.decodeFromString<List<String>>("[one, two") else Yaml.parseToYamlNode("[one, two")
                     }
                 val cause = error.cause.shouldBeInstanceOf<MarkedYamlEngineException>()
                 val mark = cause.problemMark!!
@@ -91,7 +91,7 @@ class YamlParserFailureTest :
                     val source = ParserFailingSource(prefix, sentinel)
                     val error =
                         shouldThrow<IOException> {
-                            if (typed) Yaml.default.decodeFromSource<Map<String, String>>(source) else Yaml.default.parseToYamlNode(source)
+                            if (typed) Yaml.decodeFromSource<Map<String, String>>(source) else Yaml.parseToYamlNode(source)
                         }
                     error shouldBeSameInstanceAs sentinel
                     source.failures shouldBe 1
@@ -101,7 +101,7 @@ class YamlParserFailureTest :
         for (failure in listOf(CancellationException("cancelled"), Error("fatal sentinel"), IllegalStateException("source bug"))) {
             test("propagates ${failure::class.simpleName} from the source unchanged") {
                 val source = ParserFailingSource("", failure)
-                val thrown = shouldThrow<Throwable> { Yaml.default.decodeFromSource<String>(source) }
+                val thrown = shouldThrow<Throwable> { Yaml.decodeFromSource<String>(source) }
                 thrown shouldBeSameInstanceAs failure
                 source.failures shouldBe 1
             }

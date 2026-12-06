@@ -90,22 +90,22 @@ class YamlScalarTextPreservationTest :
                 )
             for ((context, input, expected) in documents) {
                 test("preserves '$content' as a $context when rewriting a parsed document") {
-                    val node = Yaml.default.parseToYamlNode(input)
+                    val node = Yaml.parseToYamlNode(input)
 
-                    val output = Yaml.default.encodeToString(YamlNode.serializer(), node)
+                    val output = Yaml.encodeToString(YamlNode.serializer(), node)
 
                     output shouldBe expected + "\n"
-                    Yaml.default.parseToYamlNode(output).equivalentContentTo(node) shouldBe true
+                    Yaml.parseToYamlNode(output).equivalentContentTo(node) shouldBe true
                 }
             }
         }
 
         test("preserves both entries when rewriting '7: a' and '007: b'") {
-            val node = Yaml.default.parseToYamlNode("7: a\n007: b")
+            val node = Yaml.parseToYamlNode("7: a\n007: b")
 
-            val output = Yaml.default.encodeToString(YamlNode.serializer(), node)
+            val output = Yaml.encodeToString(YamlNode.serializer(), node)
 
-            Yaml.default.decodeFromString<Map<String, String>>(output) shouldBe mapOf("7" to "a", "007" to "b")
+            Yaml.decodeFromString<Map<String, String>>(output) shouldBe mapOf("7" to "a", "007" to "b")
             output shouldBe "7: \"a\"\n007: \"b\"\n"
         }
 
@@ -121,11 +121,11 @@ class YamlScalarTextPreservationTest :
             test("keeps distinct keys $keys when rewriting a parsed mapping") {
                 val expected = keys.withIndex().associate { (index, key) -> key to index }
                 val input = expected.entries.joinToString("\n") { (key, value) -> "$key: $value" }
-                val node = Yaml.default.parseToYamlNode(input)
+                val node = Yaml.parseToYamlNode(input)
 
-                val output = Yaml.default.encodeToString(YamlNode.serializer(), node)
+                val output = Yaml.encodeToString(YamlNode.serializer(), node)
 
-                Yaml.default.decodeFromString<Map<String, Int>>(output) shouldBe expected
+                Yaml.decodeFromString<Map<String, Int>>(output) shouldBe expected
                 output shouldBe input + "\n"
             }
         }

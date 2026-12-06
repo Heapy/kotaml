@@ -21,53 +21,29 @@ package com.charleskorn.kaml
 
 import kotlinx.serialization.ExperimentalSerializationApi
 
-/**
- * Controls YAML reading and writing for a [Yaml] instance.
- *
- * @param encodeDefaults whether to write properties equal to their declared defaults.
- * @param strictMode whether unknown object properties cause an error or are ignored.
- * @param extensionDefinitionPrefix root mapping keys with this prefix define extensions: their values
- * must have anchors and are omitted from the decoded mapping. `null` disables extensions.
- * @param polymorphismStyle how subtype discriminators are represented; see [PolymorphismStyle].
- * @param polymorphismPropertyName discriminator key used by [PolymorphismStyle.Property].
- * @param encodingIndentationSize indentation width in spaces.
- * @param breakScalarsAt preferred line width for encoded scalars.
- * @param sequenceStyle sequence layout; see [SequenceStyle] for examples.
- * @param singleLineStringStyle default style for strings, characters, and enum names; overridable
- * with [YamlSingleLineStringStyle].
- * @param multiLineStringStyle default style for strings containing line breaks; overridable
- * with [YamlMultiLineStringStyle].
- * @param ambiguousQuoteStyle quotes used by [SingleLineStringStyle.PlainExceptAmbiguous] and for null-like or merge-key strings.
- * @param sequenceBlockIndent indentation of sequence indicators in block layout, in spaces.
- * @param anchorsAndAliases whether anchors and aliases are accepted, and the alias expansion limit.
- * @param yamlNamingStrategy transforms object property names for both reading and writing; `null` leaves them unchanged.
- * @param codePointLimit maximum input size in Unicode code points; `null` uses the parser's default limit.
- * @param decodeEnumCaseInsensitive whether to try case-insensitive enum matching after an exact match fails.
- * @param maxNestingDepth maximum nested mappings/sequences while reading, including alias expansion and merge syntax.
- * Defaults to 50; zero permits only scalar/null documents. Raising it requires more runtime stack.
- */
-@OptIn(ExperimentalVersionOverloading::class)
-public data class YamlConfiguration(
-    internal val encodeDefaults: Boolean = true,
-    internal val strictMode: Boolean = true,
-    internal val extensionDefinitionPrefix: String? = null,
-    internal val polymorphismStyle: PolymorphismStyle = PolymorphismStyle.Tag,
-    internal val polymorphismPropertyName: String = "type",
-    internal val encodingIndentationSize: Int = 2,
-    internal val breakScalarsAt: Int = 80,
-    internal val sequenceStyle: SequenceStyle = SequenceStyle.Block,
-    internal val singleLineStringStyle: SingleLineStringStyle = SingleLineStringStyle.DoubleQuoted,
-    internal val multiLineStringStyle: MultiLineStringStyle = singleLineStringStyle.multiLineStringStyle,
-    internal val ambiguousQuoteStyle: AmbiguousQuoteStyle = AmbiguousQuoteStyle.DoubleQuoted,
-    internal val sequenceBlockIndent: Int = 0,
-    internal val anchorsAndAliases: AnchorsAndAliases = AnchorsAndAliases.Forbidden,
-    internal val yamlNamingStrategy: YamlNamingStrategy? = null,
-    internal val codePointLimit: Int? = null,
+/** Immutable settings of a [Yaml] instance. See [YamlBuilder] for the available options. */
+public class YamlConfiguration internal constructor(
+    public val encodeDefaults: Boolean = true,
+    public val strictMode: Boolean = true,
+    public val extensionDefinitionPrefix: String? = null,
+    public val polymorphismStyle: PolymorphismStyle = PolymorphismStyle.Tag,
+    public val polymorphismPropertyName: String = "type",
+    public val encodingIndentationSize: Int = 2,
+    public val breakScalarsAt: Int = 80,
+    public val sequenceStyle: SequenceStyle = SequenceStyle.Block,
+    public val singleLineStringStyle: SingleLineStringStyle = SingleLineStringStyle.DoubleQuoted,
+    internal val explicitMultiLineStringStyle: MultiLineStringStyle? = null,
+    public val ambiguousQuoteStyle: AmbiguousQuoteStyle = AmbiguousQuoteStyle.DoubleQuoted,
+    public val sequenceBlockIndent: Int = 0,
+    public val anchorsAndAliases: AnchorsAndAliases = AnchorsAndAliases.Forbidden,
+    public val yamlNamingStrategy: YamlNamingStrategy? = null,
+    public val codePointLimit: Int? = null,
     @ExperimentalSerializationApi
-    internal val decodeEnumCaseInsensitive: Boolean = false,
-    @IntroducedAt("0.113.0")
-    internal val maxNestingDepth: Int = 50,
+    public val decodeEnumCaseInsensitive: Boolean = false,
+    public val maxNestingDepth: Int = 50,
 ) {
+    public val multiLineStringStyle: MultiLineStringStyle = explicitMultiLineStringStyle ?: singleLineStringStyle.multiLineStringStyle
+
     init {
         require(maxNestingDepth >= 0) { "maxNestingDepth must not be negative." }
     }
@@ -175,14 +151,41 @@ public sealed class AnchorsAndAliases {
         override val maxAliasCount: UInt = 0u
     }
 
-    /**
-     * Allows anchors and aliases within a per-document expansion budget.
-     *
-     * @param maxAliasCount maximum accumulated alias weight, defaulting to 100. An alias contributes
-     * one plus the weight of aliases within its referenced value, so nested reuse can cost more than
-     * the number of alias tokens. `null` removes the limit; zero rejects anchors and aliases entirely.
-     */
-    public data class Permitted(
-        override val maxAliasCount: UInt? = 100u,
-    ) : AnchorsAndAliases()
+    /** Allows anchors and aliases within a per-document expansion budget. */
+    public class Permitted private constructor(
+        builder: Builder,
+    ) : AnchorsAndAliases() {
+        override val maxAliasCount: UInt? = builder.maxAliasCount
+
+        /** Configures a policy, for example `Permitted { maxAliasCount = 20u }`. */
+        public constructor(configure: Builder.() -> Unit) : this(Builder().apply(configure))
+
+        public constructor(maxAliasCount: UInt? = DEFAULT_MAX_ALIAS_COUNT) : this({ this.maxAliasCount = maxAliasCount })
+
+        // Preserve the JVM no-arg constructor generated for the original data class.
+        public constructor() : this(Builder())
+
+        internal operator fun component1(): UInt? = maxAliasCount
+
+        /** Returns a copy with the given alias expansion budget. */
+        public fun copy(maxAliasCount: UInt? = this.maxAliasCount): Permitted = Permitted(maxAliasCount)
+
+        override fun equals(other: Any?): Boolean = other is Permitted && maxAliasCount == other.maxAliasCount
+
+        override fun hashCode(): Int = maxAliasCount.hashCode()
+
+        override fun toString(): String = "Permitted(maxAliasCount=$maxAliasCount)"
+
+        @YamlDsl
+        public class Builder internal constructor() {
+            /**
+             * Maximum accumulated alias weight per document. Each alias contributes one plus the
+             * weight of nested aliases in its target. Zero rejects anchors and aliases entirely.
+             * The default is 100. Use `null` to remove the limit.
+             */
+            public var maxAliasCount: UInt? = DEFAULT_MAX_ALIAS_COUNT
+        }
+    }
 }
+
+private const val DEFAULT_MAX_ALIAS_COUNT: UInt = 100u

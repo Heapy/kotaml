@@ -67,7 +67,7 @@ import kotlin.reflect.KClass
  *     }
  * }
  *
- * val message = Yaml.default.decodeFromString(Message.serializer(), "text: hello")
+ * val message = Yaml.decodeFromString(Message.serializer(), "text: hello")
  * ```
  *
  * The serializer can also be passed directly to [Yaml.decodeFromString] when annotating the base

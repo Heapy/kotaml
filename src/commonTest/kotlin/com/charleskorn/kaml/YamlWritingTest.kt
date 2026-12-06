@@ -48,11 +48,11 @@ import okio.Buffer
 class YamlWritingTest :
     FlatFunSpec({
         context("a YAML serializer") {
-            val yamlWithCustomisedIndentation = Yaml(configuration = YamlConfiguration(encodingIndentationSize = 3))
+            val yamlWithCustomisedIndentation = Yaml { encodingIndentationSize = 3 }
 
             test("string and sink output preserve the same final line feed for quoted, plain and empty scalars") {
                 for (style in SingleLineStringStyle.entries) {
-                    val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = style))
+                    val yaml = Yaml { singleLineStringStyle = style }
                     for (value in listOf("hello", "", "trailing spaces  ")) {
                         val sink = Buffer()
                         yaml.encodeToSink(String.serializer(), value, sink)
@@ -69,7 +69,7 @@ class YamlWritingTest :
                 val input = null as String?
 
                 context("serializing a null string value") {
-                    val output = Yaml.default.encodeToString(String.serializer().nullable, input)
+                    val output = Yaml.encodeToString(String.serializer().nullable, input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe "null\n"
@@ -79,7 +79,7 @@ class YamlWritingTest :
 
             context("serializing boolean values") {
                 context("serializing a true value") {
-                    val output = Yaml.default.encodeToString(Boolean.serializer(), true)
+                    val output = Yaml.encodeToString(Boolean.serializer(), true)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe "true\n"
@@ -87,7 +87,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing a false value") {
-                    val output = Yaml.default.encodeToString(Boolean.serializer(), false)
+                    val output = Yaml.encodeToString(Boolean.serializer(), false)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe "false\n"
@@ -96,7 +96,7 @@ class YamlWritingTest :
             }
 
             context("serializing byte values") {
-                val output = Yaml.default.encodeToString(Byte.serializer(), 12)
+                val output = Yaml.encodeToString(Byte.serializer(), 12)
 
                 test("returns the value serialized in the expected YAML form") {
                     output shouldBe "12\n"
@@ -105,7 +105,7 @@ class YamlWritingTest :
 
             context("serializing character values") {
                 context("serializing a alphanumeric character") {
-                    val output = Yaml.default.encodeToString(Char.serializer(), 'A')
+                    val output = Yaml.encodeToString(Char.serializer(), 'A')
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe """"A"""" + "\n"
@@ -113,7 +113,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing a double-quote character") {
-                    val output = Yaml.default.encodeToString(Char.serializer(), '"')
+                    val output = Yaml.encodeToString(Char.serializer(), '"')
 
                     test("returns the value serialized in the expected YAML form, escaping the double-quote character") {
                         output shouldBe """"\""""" + "\n"
@@ -121,7 +121,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing a newline character") {
-                    val output = Yaml.default.encodeToString(Char.serializer(), '\n')
+                    val output = Yaml.encodeToString(Char.serializer(), '\n')
 
                     test("returns the value serialized in the expected YAML form, escaping the newline character") {
                         output shouldBe """"\n"""" + "\n"
@@ -130,7 +130,7 @@ class YamlWritingTest :
             }
 
             context("serializing double values") {
-                val output = Yaml.default.encodeToString(Double.serializer(), 12.3)
+                val output = Yaml.encodeToString(Double.serializer(), 12.3)
 
                 test("returns the value serialized in the expected YAML form") {
                     output shouldBe "12.3\n"
@@ -138,7 +138,7 @@ class YamlWritingTest :
             }
 
             context("serializing floating point values") {
-                val output = Yaml.default.encodeToString(Float.serializer(), 45.6f)
+                val output = Yaml.encodeToString(Float.serializer(), 45.6f)
 
                 test("returns the value serialized in the expected YAML form") {
                     output shouldBe "45.6\n"
@@ -146,7 +146,7 @@ class YamlWritingTest :
             }
 
             context("serializing integer values") {
-                val output = Yaml.default.encodeToString(Int.serializer(), 12)
+                val output = Yaml.encodeToString(Int.serializer(), 12)
 
                 test("returns the value serialized in the expected YAML form") {
                     output shouldBe "12\n"
@@ -154,7 +154,7 @@ class YamlWritingTest :
             }
 
             context("serializing long integer values") {
-                val output = Yaml.default.encodeToString(Long.serializer(), 12)
+                val output = Yaml.encodeToString(Long.serializer(), 12)
 
                 test("returns the value serialized in the expected YAML form") {
                     output shouldBe "12\n"
@@ -162,7 +162,7 @@ class YamlWritingTest :
             }
 
             context("serializing short integer values") {
-                val output = Yaml.default.encodeToString(Short.serializer(), 12)
+                val output = Yaml.encodeToString(Short.serializer(), 12)
 
                 test("returns the value serialized in the expected YAML form") {
                     output shouldBe "12\n"
@@ -171,7 +171,7 @@ class YamlWritingTest :
 
             context("serializing string values") {
                 context("serializing a string without any special characters") {
-                    val output = Yaml.default.encodeToString(String.serializer(), "hello world")
+                    val output = Yaml.encodeToString(String.serializer(), "hello world")
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe """"hello world"""" + "\n"
@@ -179,7 +179,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing an empty string") {
-                    val output = Yaml.default.encodeToString(String.serializer(), "")
+                    val output = Yaml.encodeToString(String.serializer(), "")
 
                     // The '---' is necessary as explained here:
                     // https://bitbucket.org/asomov/snakeyaml-engine/issues/23/emitting-only-an-empty-string-adds-to
@@ -189,7 +189,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing the string 'null'") {
-                    val output = Yaml.default.encodeToString(String.serializer(), "null")
+                    val output = Yaml.encodeToString(String.serializer(), "null")
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe """"null"""" + "\n"
@@ -197,7 +197,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing a multi-line string") {
-                    val output = Yaml.default.encodeToString(String.serializer(), "This is line 1\nThis is line 2")
+                    val output = Yaml.encodeToString(String.serializer(), "This is line 1\nThis is line 2")
 
                     test("returns the value serialized in the expected YAML form, escaping the newline character") {
                         output shouldBe """"This is line 1\nThis is line 2"""" + "\n"
@@ -205,7 +205,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing a string containing a double-quote character") {
-                    val output = Yaml.default.encodeToString(String.serializer(), """They said "hello" to me""")
+                    val output = Yaml.encodeToString(String.serializer(), """They said "hello" to me""")
 
                     test("returns the value serialized in the expected YAML form, escaping the double-quote characters") {
                         output shouldBe """"They said \"hello\" to me"""" + "\n"
@@ -214,7 +214,7 @@ class YamlWritingTest :
 
                 context("serializing a string longer than the maximum scalar width") {
                     val output =
-                        Yaml(configuration = YamlConfiguration(breakScalarsAt = 80))
+                        Yaml { breakScalarsAt = 80 }
                             .encodeToString(
                                 String.serializer(),
                                 "Hello world this is a string that is much, much, much (ok, not that much) longer than 80 characters",
@@ -231,12 +231,7 @@ class YamlWritingTest :
 
                 context("serializing a string with the value of an integer using PlainExceptAmbiguous") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                ),
-                        )
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous }
                     val output = yaml.encodeToString(String.serializer(), "12")
 
                     test("returns the value serialized in the expected YAML form, escaping the integer") {
@@ -246,12 +241,7 @@ class YamlWritingTest :
 
                 context("serializing a string with the value of a boolean using PlainExceptAmbiguous") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                ),
-                        )
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous }
                     val output = yaml.encodeToString(String.serializer(), "true")
 
                     test("returns the value serialized in the expected YAML form, escaping the boolean") {
@@ -261,12 +251,7 @@ class YamlWritingTest :
 
                 context("serializing a string with the value of a float using PlainExceptAmbiguous") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                ),
-                        )
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous }
                     val output = yaml.encodeToString(String.serializer(), "1.2")
 
                     test("returns the value serialized in the expected YAML form, escaping the float") {
@@ -276,12 +261,7 @@ class YamlWritingTest :
 
                 context("serializing an unambiguous numerical string using PlainExceptAmbiguous") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                ),
-                        )
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous }
                     val output = yaml.encodeToString(String.serializer(), "1.2.3")
 
                     test("returns the value serialized in the expected YAML form, without being escaped") {
@@ -291,12 +271,7 @@ class YamlWritingTest :
 
                 context("serializing an int using PlainExceptAmbiguous") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                ),
-                        )
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous }
                     val output = yaml.encodeToString(Int.serializer(), 123)
 
                     test("returns the value serialized in the expected YAML form, without being escaped") {
@@ -306,12 +281,7 @@ class YamlWritingTest :
 
                 context("serializing a float using PlainExceptAmbiguous") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                ),
-                        )
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous }
                     val output = yaml.encodeToString(Float.serializer(), 1.2f)
 
                     test("returns the value serialized in the expected YAML form, without being escaped") {
@@ -321,12 +291,7 @@ class YamlWritingTest :
 
                 context("serializing a boolean using PlainExceptAmbiguous") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                ),
-                        )
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous }
                     val output = yaml.encodeToString(Boolean.serializer(), true)
 
                     test("returns the value serialized in the expected YAML form, without being escaped") {
@@ -338,13 +303,10 @@ class YamlWritingTest :
                     "serializing a string with the value of an integer using PlainExceptAmbiguous, escaping with single-quotes",
                 ) {
                     val output =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                    ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted,
-                                ),
-                        ).encodeToString(String.serializer(), "12")
+                        Yaml {
+                            singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous
+                            ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted
+                        }.encodeToString(String.serializer(), "12")
 
                     test("returns the value serialized in the expected YAML form, escaping the integer with single-quotes") {
                         output shouldBe """'12'""" + "\n"
@@ -355,13 +317,10 @@ class YamlWritingTest :
                     "serializing a string with the value of a boolean using PlainExceptAmbiguous, escaping with single-quotes",
                 ) {
                     val output =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                    ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted,
-                                ),
-                        ).encodeToString(String.serializer(), "true")
+                        Yaml {
+                            singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous
+                            ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted
+                        }.encodeToString(String.serializer(), "true")
 
                     test("returns the value serialized in the expected YAML form, escaping the boolean with single-quotes") {
                         output shouldBe """'true'""" + "\n"
@@ -372,13 +331,10 @@ class YamlWritingTest :
                     "serializing a string with the value of a float using PlainExceptAmbiguous, escaping with single-quotes",
                 ) {
                     val output =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous,
-                                    ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted,
-                                ),
-                        ).encodeToString(String.serializer(), "1.2")
+                        Yaml {
+                            singleLineStringStyle = SingleLineStringStyle.PlainExceptAmbiguous
+                            ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted
+                        }.encodeToString(String.serializer(), "1.2")
 
                     test("returns the value serialized in the expected YAML form, escaping the float with single-quotes") {
                         output shouldBe """'1.2'""" + "\n"
@@ -395,7 +351,7 @@ class YamlWritingTest :
                         node: 1.2
                         """.trimIndent()
                     val value = TestClassWithNestedScalar(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedScalar.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedScalar.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -410,7 +366,7 @@ class YamlWritingTest :
                         node: 1.2
                         """.trimIndent()
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -425,7 +381,7 @@ class YamlWritingTest :
                         node: true
                         """.trimIndent()
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -440,7 +396,7 @@ class YamlWritingTest :
                         node: -5
                         """.trimIndent()
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -455,7 +411,7 @@ class YamlWritingTest :
                         node: 5.34
                         """.trimIndent()
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -470,7 +426,7 @@ class YamlWritingTest :
                         node: "%"
                         """.trimIndent()
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -485,7 +441,7 @@ class YamlWritingTest :
                         node: "foo bar \n 42"
                         """.trimIndent()
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -501,9 +457,7 @@ class YamlWritingTest :
 
                 context("serializing a serial name using YamlNamingStrategy.SnakeCase") {
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.SnakeCase),
-                        ).encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value"))
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.SnakeCase }.encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value"))
 
                     test("returns the serial name serialized in snake_case") {
                         output shouldBe """serial_name: "value"""" + "\n"
@@ -512,9 +466,7 @@ class YamlWritingTest :
 
                 context("serializing a serial name using YamlNamingStrategy.PascalCase") {
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.PascalCase),
-                        ).encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value"))
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.PascalCase }.encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value"))
 
                     test("returns the serial name serialized in PascalCase") {
                         output shouldBe """SerialName: "value"""" + "\n"
@@ -523,9 +475,7 @@ class YamlWritingTest :
 
                 context("serializing a serial name using YamlNamingStrategy.CamelCase") {
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.CamelCase),
-                        ).encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value"))
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.CamelCase }.encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value"))
 
                     test("returns the serial name serialized in camelCase") {
                         output shouldBe """serialName: "value"""" + "\n"
@@ -534,9 +484,7 @@ class YamlWritingTest :
 
                 context("serializing a serial name using YamlNamingStrategy.KebabCase") {
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.KebabCase),
-                        ).encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value"))
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.KebabCase }.encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value"))
 
                     test("returns the serial name serialized in camelCase") {
                         output shouldBe """serial-name: "value"""" + "\n"
@@ -545,9 +493,7 @@ class YamlWritingTest :
 
                 context("serializing a serial name using a YamlNamingStrategy only applies it to the serial name") {
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.PascalCase),
-                        ).encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value_with_several_words"))
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.PascalCase }.encodeToString(NamingStrategyTestData.serializer(), NamingStrategyTestData("value_with_several_words"))
 
                     test("returns only the name serialized in PascalCase and not the value too") {
                         output shouldBe """SerialName: "value_with_several_words"""" + "\n"
@@ -560,9 +506,7 @@ class YamlWritingTest :
                         val reallyLongSerialName: String,
                     )
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.SnakeCase),
-                        ).encodeToString(LongSerialName.serializer(), LongSerialName("value"))
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.SnakeCase }.encodeToString(LongSerialName.serializer(), LongSerialName("value"))
 
                     test("returns the name serialized correctly") {
                         output shouldBe """really_long_serial_name: "value"""" + "\n"
@@ -575,9 +519,7 @@ class YamlWritingTest :
                         val a: String,
                     )
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.PascalCase),
-                        ).encodeToString(OneCharacterSerialName.serializer(), OneCharacterSerialName("value"))
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.PascalCase }.encodeToString(OneCharacterSerialName.serializer(), OneCharacterSerialName("value"))
 
                     test("returns the name serialized correctly") {
                         output shouldBe """A: "value"""" + "\n"
@@ -590,9 +532,7 @@ class YamlWritingTest :
                         val name: String,
                     )
                     val output =
-                        Yaml(
-                            configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.PascalCase),
-                        ).encodeToString(OneWordSerialName.serializer(), OneWordSerialName("value"))
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy.PascalCase }.encodeToString(OneWordSerialName.serializer(), OneWordSerialName("value"))
 
                     test("returns the name serialized correctly") {
                         output shouldBe """Name: "value"""" + "\n"
@@ -601,7 +541,7 @@ class YamlWritingTest :
             }
 
             context("serializing enumeration values") {
-                val output = Yaml.default.encodeToString(TestEnum.serializer(), TestEnum.Value1)
+                val output = Yaml.encodeToString(TestEnum.serializer(), TestEnum.Value1)
 
                 test("returns the value serialized in the expected YAML form") {
                     output shouldBe """"Value1"""" + "\n"
@@ -610,7 +550,7 @@ class YamlWritingTest :
 
             context("serializing lists") {
                 context("serializing a list of integers") {
-                    val output = Yaml.default.encodeToString(ListSerializer(Int.serializer()), listOf(1, 2, 3))
+                    val output = Yaml.encodeToString(ListSerializer(Int.serializer()), listOf(1, 2, 3))
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -623,7 +563,7 @@ class YamlWritingTest :
                 }
                 context("serializing a list of integers in flow form") {
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceStyle = SequenceStyle.Flow))
+                        Yaml { sequenceStyle = SequenceStyle.Flow }
                             .encodeToString(ListSerializer(Int.serializer()), listOf(1, 2, 3))
 
                     test("returns the value serialized in the expected YAML form") {
@@ -632,7 +572,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing a list of nullable integers") {
-                    val output = Yaml.default.encodeToString(ListSerializer(Int.serializer().nullable), listOf(1, null, 3))
+                    val output = Yaml.encodeToString(ListSerializer(Int.serializer().nullable), listOf(1, null, 3))
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -646,8 +586,10 @@ class YamlWritingTest :
 
                 context("serializing a list of integers in flow form with sequence block indent") {
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceStyle = SequenceStyle.Flow, sequenceBlockIndent = 2))
-                            .encodeToString(ListSerializer(Int.serializer()), listOf(1, 2, 3))
+                        Yaml {
+                            sequenceStyle = SequenceStyle.Flow
+                            sequenceBlockIndent = 2
+                        }.encodeToString(ListSerializer(Int.serializer()), listOf(1, 2, 3))
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe "[1, 2, 3]\n"
@@ -656,7 +598,7 @@ class YamlWritingTest :
 
                 context("serializing a list of integers without sequence block indent") {
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceBlockIndent = 0))
+                        Yaml { sequenceBlockIndent = 0 }
                             .encodeToString(ListSerializer(Int.serializer()), listOf(1, 2, 3))
 
                     test("returns the value serialized in the expected YAML form") {
@@ -671,7 +613,7 @@ class YamlWritingTest :
 
                 context("serializing a list of integers with sequence block indent") {
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceBlockIndent = 2))
+                        Yaml { sequenceBlockIndent = 2 }
                             .encodeToString(ListSerializer(Int.serializer()), listOf(1, 2, 3))
 
                     test("returns the value serialized in the expected YAML form") {
@@ -691,7 +633,7 @@ class YamlWritingTest :
                     )
 
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceBlockIndent = 2))
+                        Yaml { sequenceBlockIndent = 2 }
                             .encodeToString(ListSerializer(Foo.serializer()), listOf(Foo("baz")))
 
                     test("returns the value serialized in the expected YAML form") {
@@ -704,7 +646,7 @@ class YamlWritingTest :
 
                 context("serializing a list of nullable integers in flow form") {
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceStyle = SequenceStyle.Flow))
+                        Yaml { sequenceStyle = SequenceStyle.Flow }
                             .encodeToString(ListSerializer(Int.serializer().nullable), listOf(1, null, 3))
 
                     test("returns the value serialized in the expected YAML form") {
@@ -713,7 +655,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing a list of strings") {
-                    val output = Yaml.default.encodeToString(ListSerializer(String.serializer()), listOf("item1", "item2"))
+                    val output = Yaml.encodeToString(ListSerializer(String.serializer()), listOf("item1", "item2"))
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -726,7 +668,7 @@ class YamlWritingTest :
 
                 context("serializing a list of strings in flow form") {
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceStyle = SequenceStyle.Flow))
+                        Yaml { sequenceStyle = SequenceStyle.Flow }
                             .encodeToString(ListSerializer(String.serializer()), listOf("item1", "item2"))
 
                     test("returns the value serialized in the expected YAML form") {
@@ -735,7 +677,7 @@ class YamlWritingTest :
                 }
 
                 context("serializing a list of strings with a string longer than the maximum scalar width") {
-                    val yamlWithScalarLimit = Yaml(configuration = YamlConfiguration(breakScalarsAt = 80))
+                    val yamlWithScalarLimit = Yaml { breakScalarsAt = 80 }
                     val longString =
                         "Hello world this is a string that is much, much, much (ok, not that much) longer than 80 characters"
                     val output =
@@ -756,9 +698,10 @@ class YamlWritingTest :
 
                 context("serializing a list of strings with a string longer than the maximum scalar width in flow form") {
                     val yamlWithScalarLimit =
-                        Yaml(
-                            configuration = YamlConfiguration(breakScalarsAt = 80, sequenceStyle = SequenceStyle.Flow),
-                        )
+                        Yaml {
+                            breakScalarsAt = 80
+                            sequenceStyle = SequenceStyle.Flow
+                        }
                     val longString =
                         "Hello world this is a string that is much, much, much (ok, not that much) longer than 80 characters"
                     val output =
@@ -783,7 +726,7 @@ class YamlWritingTest :
                             listOf(4, 5),
                         )
 
-                    val output = Yaml.default.encodeToString(ListSerializer(ListSerializer(Int.serializer())), input)
+                    val output = Yaml.encodeToString(ListSerializer(ListSerializer(Int.serializer())), input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -805,7 +748,7 @@ class YamlWritingTest :
                         )
 
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceStyle = SequenceStyle.Flow))
+                        Yaml { sequenceStyle = SequenceStyle.Flow }
                             .encodeToString(ListSerializer(ListSerializer(Int.serializer())), input)
 
                     test("returns the value serialized in the expected YAML form") {
@@ -826,7 +769,7 @@ class YamlWritingTest :
                         )
 
                     val serializer = ListSerializer(MapSerializer(String.serializer(), String.serializer()))
-                    val output = Yaml.default.encodeToString(serializer, input)
+                    val output = Yaml.encodeToString(serializer, input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -845,7 +788,7 @@ class YamlWritingTest :
                             SimpleStructure("name2"),
                         )
 
-                    val output = Yaml.default.encodeToString(ListSerializer(SimpleStructure.serializer()), input)
+                    val output = Yaml.encodeToString(ListSerializer(SimpleStructure.serializer()), input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -863,7 +806,7 @@ class YamlWritingTest :
                         )
 
                     val output =
-                        Yaml(configuration = YamlConfiguration(sequenceStyle = SequenceStyle.Flow))
+                        Yaml { sequenceStyle = SequenceStyle.Flow }
                             .encodeToString(ListSerializer(SimpleStructure.serializer()), input)
 
                     test("returns the value serialized in the expected YAML form") {
@@ -877,7 +820,7 @@ class YamlWritingTest :
 
             context("serializing nested list node") {
                 val node =
-                    Yaml.default.parseToYamlNode(
+                    Yaml.parseToYamlNode(
                         """
                         - 1
                         - 2
@@ -894,7 +837,7 @@ class YamlWritingTest :
                     """.trimIndent()
                 context("as list node") {
                     val value = TestClassWithNestedList(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedList.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedList.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -903,7 +846,7 @@ class YamlWritingTest :
 
                 context("as general node") {
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -919,7 +862,7 @@ class YamlWritingTest :
                             "key2" to "value2",
                         )
 
-                    val output = Yaml.default.encodeToString(MapSerializer(String.serializer(), String.serializer()), input)
+                    val output = Yaml.encodeToString(MapSerializer(String.serializer(), String.serializer()), input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -945,7 +888,7 @@ class YamlWritingTest :
                         )
 
                     val serializer = MapSerializer(String.serializer(), MapSerializer(String.serializer(), String.serializer()))
-                    val output = Yaml.default.encodeToString(serializer, input)
+                    val output = Yaml.encodeToString(serializer, input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -967,7 +910,7 @@ class YamlWritingTest :
                         )
 
                     val serializer = MapSerializer(String.serializer(), ListSerializer(Int.serializer()))
-                    val output = Yaml.default.encodeToString(serializer, input)
+                    val output = Yaml.encodeToString(serializer, input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -992,7 +935,7 @@ class YamlWritingTest :
                         )
 
                     val serializer = MapSerializer(String.serializer(), SimpleStructure.serializer())
-                    val output = Yaml.default.encodeToString(serializer, input)
+                    val output = Yaml.encodeToString(serializer, input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -1008,7 +951,7 @@ class YamlWritingTest :
 
             context("serializing nested map node") {
                 val node =
-                    Yaml.default.parseToYamlNode(
+                    Yaml.parseToYamlNode(
                         """
                         foo: bar
                         baz: 1
@@ -1031,7 +974,7 @@ class YamlWritingTest :
                     """.trimIndent()
                 context("as map node") {
                     val value = TestClassWithNestedMap(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedMap.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedMap.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -1040,7 +983,7 @@ class YamlWritingTest :
 
                 context("as general node") {
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -1051,7 +994,7 @@ class YamlWritingTest :
             context("serializing objects") {
                 context("serializing a simple object") {
                     val input = SimpleStructure("The name")
-                    val output = Yaml.default.encodeToString(SimpleStructure.serializer(), input)
+                    val output = Yaml.encodeToString(SimpleStructure.serializer(), input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -1069,7 +1012,7 @@ class YamlWritingTest :
                         )
 
                     context("with default indentation") {
-                        val output = Yaml.default.encodeToString(NestedObjects.serializer(), input)
+                        val output = Yaml.encodeToString(NestedObjects.serializer(), input)
 
                         test("returns the value serialized in the expected YAML form") {
                             output shouldBe
@@ -1101,7 +1044,7 @@ class YamlWritingTest :
                     val input = Team(listOf("name1", "name2"))
 
                     context("with default indentation") {
-                        val output = Yaml.default.encodeToString(Team.serializer(), input)
+                        val output = Yaml.encodeToString(Team.serializer(), input)
 
                         test("returns the value serialized in the expected YAML form") {
                             output shouldBe
@@ -1136,7 +1079,7 @@ class YamlWritingTest :
                             ),
                         )
 
-                    val output = Yaml.default.encodeToString(ThingWithMap.serializer(), input)
+                    val output = Yaml.encodeToString(ThingWithMap.serializer(), input)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe
@@ -1151,7 +1094,11 @@ class YamlWritingTest :
 
             context("serializing polymorphic values") {
                 context("given tags are used to store the type information") {
-                    val polymorphicYaml = Yaml(serializersModule = polymorphicModule, configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Tag))
+                    val polymorphicYaml =
+                        Yaml {
+                            serializersModule = polymorphicModule
+                            polymorphismStyle = PolymorphismStyle.Tag
+                        }
 
                     context("serializing a sealed type") {
                         val input = TestSealedStructure.SimpleSealedInt(5)
@@ -1268,7 +1215,11 @@ class YamlWritingTest :
                 }
 
                 context("given properties are used to store the type information") {
-                    val polymorphicYaml = Yaml(serializersModule = polymorphicModule, configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Property))
+                    val polymorphicYaml =
+                        Yaml {
+                            serializersModule = polymorphicModule
+                            polymorphismStyle = PolymorphismStyle.Property
+                        }
 
                     context("serializing a sealed type") {
                         val input = TestSealedStructure.SimpleSealedInt(5)
@@ -1354,7 +1305,12 @@ class YamlWritingTest :
                 }
 
                 context("given custom property name are used to store the type information") {
-                    val polymorphicYaml = Yaml(serializersModule = polymorphicModule, configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Property, polymorphismPropertyName = "kind"))
+                    val polymorphicYaml =
+                        Yaml {
+                            serializersModule = polymorphicModule
+                            polymorphismStyle = PolymorphismStyle.Property
+                            polymorphismPropertyName = "kind"
+                        }
 
                     context("serializing a sealed type") {
                         val input = TestSealedStructure.SimpleSealedInt(5)
@@ -1441,7 +1397,7 @@ class YamlWritingTest :
             }
 
             context("serializing nested tagged node") {
-                val node = Yaml.default.parseToYamlNode("!testtag 2024-01-01") as YamlTaggedNode
+                val node = Yaml.parseToYamlNode("!testtag 2024-01-01") as YamlTaggedNode
                 val expectedOutput =
                     """
                     text: "test"
@@ -1449,7 +1405,7 @@ class YamlWritingTest :
                     """.trimIndent()
                 context("as tagged node") {
                     val value = TestClassWithNestedTaggedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedTaggedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedTaggedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -1458,7 +1414,7 @@ class YamlWritingTest :
 
                 context("as general node") {
                     val value = TestClassWithNestedNode(text = "test", node = node)
-                    val output = Yaml.default.encodeToString(TestClassWithNestedNode.serializer(), value)
+                    val output = Yaml.encodeToString(TestClassWithNestedNode.serializer(), value)
 
                     test("returns the value serialized in the expected YAML form") {
                         output shouldBe expectedOutput + "\n"
@@ -1468,7 +1424,7 @@ class YamlWritingTest :
 
             context("handling default values") {
                 context("when encoding defaults") {
-                    val defaultEncoder = Yaml.default
+                    val defaultEncoder = Yaml
 
                     context("given a property with no default value") {
                         val input = SimpleStructure("name1")
@@ -1496,7 +1452,7 @@ class YamlWritingTest :
                 }
 
                 context("when not encoding defaults") {
-                    val noDefaultEncoder = Yaml(configuration = YamlConfiguration(encodeDefaults = false))
+                    val noDefaultEncoder = Yaml { encodeDefaults = false }
 
                     context("given a property with no default value") {
                         val input = SimpleStructure("name1")
@@ -1529,7 +1485,7 @@ class YamlWritingTest :
                     val input = SimpleStructureWithComments("objName", 73, "justTest", false)
 
                     test("is written") {
-                        Yaml.default.encodeToString(SimpleStructureWithComments.serializer(), input) shouldBe
+                        Yaml.encodeToString(SimpleStructureWithComments.serializer(), input) shouldBe
                             """
                             name: "objName"
                             # Cool int

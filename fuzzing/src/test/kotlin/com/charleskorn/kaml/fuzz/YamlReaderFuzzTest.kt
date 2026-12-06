@@ -21,7 +21,6 @@ package com.charleskorn.kaml.fuzz
 
 import com.charleskorn.kaml.AnchorsAndAliases
 import com.charleskorn.kaml.Yaml
-import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlException
 import com.charleskorn.kaml.YamlNode
 import com.code_intelligence.jazzer.junit.FuzzTest
@@ -30,14 +29,11 @@ import org.junit.jupiter.api.Timeout
 
 class YamlReaderFuzzTest {
     private val yaml =
-        Yaml(
-            configuration =
-                YamlConfiguration(
-                    codePointLimit = MAX_INPUT_BYTES,
-                    maxNestingDepth = 20,
-                    anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 64u),
-                ),
-        )
+        Yaml {
+            codePointLimit = MAX_INPUT_BYTES
+            maxNestingDepth = 20
+            anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 64u)
+        }
 
     @Timeout(10)
     @FuzzTest

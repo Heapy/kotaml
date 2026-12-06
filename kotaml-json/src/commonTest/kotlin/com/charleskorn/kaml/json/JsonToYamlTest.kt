@@ -135,7 +135,7 @@ class JsonToYamlTest :
                   - 2
                 """.trimIndent()
 
-            val original = Yaml.default.parseToYamlNode(yaml)
+            val original = Yaml.parseToYamlNode(yaml)
             val returned = original.toJsonElement().toYamlNode()
 
             // Paths and locations are synthesized, so compare the content rather than the nodes.
