@@ -25,7 +25,7 @@ import io.kotest.matchers.shouldBe
 class YamlTaggedSequenceWritingTest :
     FlatFunSpec({
         for (style in SequenceStyle.entries) {
-            val yaml = Yaml(configuration = YamlConfiguration(sequenceStyle = style))
+            val yaml = Yaml { sequenceStyle = style }
             for (sequence in listOf("[]", "[first, second]")) {
                 val documents =
                     listOf(
@@ -55,8 +55,8 @@ class YamlTaggedSequenceWritingTest :
         for (style in listOf(PolymorphismStyle.Property, PolymorphismStyle.None)) {
             for (sequence in listOf("[]", "[value]")) {
                 test("rejects a tagged sequence in $style mode for $sequence") {
-                    val node = Yaml.default.parseToYamlNode("!<sequence> $sequence")
-                    val yaml = Yaml(configuration = YamlConfiguration(polymorphismStyle = style))
+                    val node = Yaml.parseToYamlNode("!<sequence> $sequence")
+                    val yaml = Yaml { polymorphismStyle = style }
 
                     shouldThrow<IllegalStateException> {
                         yaml.encodeToString(YamlNode.serializer(), node)

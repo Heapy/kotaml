@@ -40,12 +40,12 @@ class TestInlineClasses :
                 val yaml = "\"hello\""
 
                 test("serializing it to YAML produces the expected output") {
-                    val result = Yaml.default.encodeToString(TestInlineString.serializer(), value)
+                    val result = Yaml.encodeToString(TestInlineString.serializer(), value)
                     result shouldBe yaml + "\n"
                 }
 
                 test("deserializing it from YAML produces the expected object") {
-                    val result = Yaml.default.decodeFromString(TestInlineString.serializer(), yaml)
+                    val result = Yaml.decodeFromString(TestInlineString.serializer(), yaml)
                     result shouldBe value
                 }
             }
@@ -55,12 +55,12 @@ class TestInlineClasses :
                 val yaml = "123"
 
                 test("serializing it to YAML produces the expected output") {
-                    val result = Yaml.default.encodeToString(TestInlineInt.serializer(), value)
+                    val result = Yaml.encodeToString(TestInlineInt.serializer(), value)
                     result shouldBe yaml + "\n"
                 }
 
                 test("deserializing it from YAML produces the expected object") {
-                    val result = Yaml.default.decodeFromString(TestInlineInt.serializer(), yaml)
+                    val result = Yaml.decodeFromString(TestInlineInt.serializer(), yaml)
                     result shouldBe value
                 }
             }
@@ -70,12 +70,12 @@ class TestInlineClasses :
                 val yaml = "true"
 
                 test("serializing it to YAML produces the expected output") {
-                    val result = Yaml.default.encodeToString(TestInlineBoolean.serializer(), value)
+                    val result = Yaml.encodeToString(TestInlineBoolean.serializer(), value)
                     result shouldBe yaml + "\n"
                 }
 
                 test("deserializing it from YAML produces the expected object") {
-                    val result = Yaml.default.decodeFromString(TestInlineBoolean.serializer(), yaml)
+                    val result = Yaml.decodeFromString(TestInlineBoolean.serializer(), yaml)
                     result shouldBe value
                 }
             }
@@ -85,12 +85,12 @@ class TestInlineClasses :
                 val yaml = "3.14"
 
                 test("serializing it to YAML produces the expected output") {
-                    val result = Yaml.default.encodeToString(TestInlineDouble.serializer(), value)
+                    val result = Yaml.encodeToString(TestInlineDouble.serializer(), value)
                     result shouldBe yaml + "\n"
                 }
 
                 test("deserializing it from YAML produces the expected object") {
-                    val result = Yaml.default.decodeFromString(TestInlineDouble.serializer(), yaml)
+                    val result = Yaml.decodeFromString(TestInlineDouble.serializer(), yaml)
                     result shouldBe value
                 }
             }
@@ -104,12 +104,12 @@ class TestInlineClasses :
                     """.trimIndent()
 
                 test("serializing it to YAML produces the expected output") {
-                    val result = Yaml.default.encodeToString(TestInlineList.serializer(), value)
+                    val result = Yaml.encodeToString(TestInlineList.serializer(), value)
                     result shouldBe yaml + "\n"
                 }
 
                 test("deserializing it from YAML produces the expected object") {
-                    val result = Yaml.default.decodeFromString(TestInlineList.serializer(), yaml)
+                    val result = Yaml.decodeFromString(TestInlineList.serializer(), yaml)
                     result shouldBe value
                 }
             }
@@ -123,12 +123,12 @@ class TestInlineClasses :
                     """.trimIndent()
 
                 test("serializing it to YAML produces the expected output") {
-                    val result = Yaml.default.encodeToString(TestInlineMap.serializer(), value)
+                    val result = Yaml.encodeToString(TestInlineMap.serializer(), value)
                     result shouldBe yaml + "\n"
                 }
 
                 test("deserializing it from YAML produces the expected object") {
-                    val result = Yaml.default.decodeFromString(TestInlineMap.serializer(), yaml)
+                    val result = Yaml.decodeFromString(TestInlineMap.serializer(), yaml)
                     result shouldBe value
                 }
             }
@@ -150,12 +150,12 @@ class TestInlineClasses :
                     """.trimIndent()
 
                 test("serializing it to YAML produces the expected output") {
-                    val result = Yaml.default.encodeToString(TestInlineClass.serializer(), value)
+                    val result = Yaml.encodeToString(TestInlineClass.serializer(), value)
                     result shouldBe yaml + "\n"
                 }
 
                 test("deserializing it from YAML produces the expected object") {
-                    val result = Yaml.default.decodeFromString(TestInlineClass.serializer(), yaml)
+                    val result = Yaml.decodeFromString(TestInlineClass.serializer(), yaml)
                     result shouldBe value
                 }
             }
@@ -168,11 +168,11 @@ class TestInlineClasses :
                     value: "hello"
                     """.trimIndent()
                 test("serializing it to YAML produces the expected output") {
-                    val result = Yaml.default.encodeToString(TestInlineSealedInterface.serializer(), value)
+                    val result = Yaml.encodeToString(TestInlineSealedInterface.serializer(), value)
                     result shouldBe yaml + "\n"
                 }
                 test("deserializing it from YAML produces the expected object") {
-                    val result = Yaml.default.decodeFromString(TestInlineSealedInterface.serializer(), yaml)
+                    val result = Yaml.decodeFromString(TestInlineSealedInterface.serializer(), yaml)
                     result shouldBe value
                 }
             }

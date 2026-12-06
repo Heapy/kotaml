@@ -50,7 +50,7 @@ class YamlNamingCollisionTest :
                 NamingCollisionCase("custom", YamlNamingStrategy { "same" }, "first", "second", "same"),
             )
         for (case in cases) {
-            val yaml = Yaml(configuration = YamlConfiguration(yamlNamingStrategy = case.strategy))
+            val yaml = Yaml { yamlNamingStrategy = case.strategy }
             test("rejects ${case.name} collisions before output or property serialization") {
                 val serializer = NamingCollisionSerializer(case.first, case.second)
                 val sink = Buffer()
@@ -74,7 +74,11 @@ class YamlNamingCollisionTest :
         }
 
         test("validates optional serial names even when default properties would be omitted") {
-            val yaml = Yaml(configuration = YamlConfiguration(yamlNamingStrategy = YamlNamingStrategy.SnakeCase, encodeDefaults = false))
+            val yaml =
+                Yaml {
+                    yamlNamingStrategy = YamlNamingStrategy.SnakeCase
+                    encodeDefaults = false
+                }
             val error = shouldThrow<SerializationException> { yaml.encodeToString(SerialNamedCollision()) }
             error.message.shouldContain("fooBar")
             error.message.shouldContain("foo_bar")
@@ -83,7 +87,7 @@ class YamlNamingCollisionTest :
 
         for (strategy in listOf(null, YamlNamingStrategy.SnakeCase, YamlNamingStrategy.KebabCase, YamlNamingStrategy.PascalCase, YamlNamingStrategy.CamelCase, YamlNamingStrategy { "prefix_$it" })) {
             test("round trips nested non-colliding properties with $strategy") {
-                val yaml = Yaml(configuration = YamlConfiguration(yamlNamingStrategy = strategy))
+                val yaml = Yaml { yamlNamingStrategy = strategy }
                 val value = NamingUnique("before", listOf(NamingLeaf("one"), NamingLeaf("two")), "after")
                 yaml.decodeFromString<NamingUnique>(yaml.encodeToString(value)) shouldBe value
             }
@@ -92,16 +96,13 @@ class YamlNamingCollisionTest :
         test("uses validated names without calling the strategy again while encoding values") {
             val calls = mutableListOf<String>()
             val yaml =
-                Yaml(
-                    configuration =
-                        YamlConfiguration(
-                            yamlNamingStrategy =
-                                YamlNamingStrategy {
-                                    calls.add(it)
-                                    "prefix_$it"
-                                },
-                        ),
-                )
+                Yaml {
+                    yamlNamingStrategy =
+                        YamlNamingStrategy {
+                            calls.add(it)
+                            "prefix_$it"
+                        }
+                }
             yaml.encodeToString(NamingUnique("before", listOf(NamingLeaf("one"), NamingLeaf("two")), "after")) shouldBe
                 "prefix_firstValue: \"before\"\nprefix_nestedValue:\n- prefix_leafValue: \"one\"\n- prefix_leafValue: \"two\"\nprefix_lastValue: \"after\"\n"
             calls shouldBe listOf("firstValue", "nestedValue", "lastValue", "leafValue")

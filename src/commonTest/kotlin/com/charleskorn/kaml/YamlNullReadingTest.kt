@@ -38,7 +38,7 @@ class YamlNullReadingTest :
             val input = "null"
 
             context("parsing a null value as a nullable string") {
-                val result = Yaml.default.decodeFromString(String.serializer().nullable, input)
+                val result = Yaml.decodeFromString(String.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -47,7 +47,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable string") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(String.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(String.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -59,7 +59,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable integer") {
-                val result = Yaml.default.decodeFromString(Int.serializer().nullable, input)
+                val result = Yaml.decodeFromString(Int.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -68,7 +68,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable integer") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(Int.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(Int.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -80,7 +80,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable long") {
-                val result = Yaml.default.decodeFromString(Long.serializer().nullable, input)
+                val result = Yaml.decodeFromString(Long.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -89,7 +89,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable long") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(Long.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(Long.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -101,7 +101,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable short") {
-                val result = Yaml.default.decodeFromString(Short.serializer().nullable, input)
+                val result = Yaml.decodeFromString(Short.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -110,7 +110,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable short") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(Short.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(Short.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -122,7 +122,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable byte") {
-                val result = Yaml.default.decodeFromString(Byte.serializer().nullable, input)
+                val result = Yaml.decodeFromString(Byte.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -131,7 +131,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable byte") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(Byte.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(Byte.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -143,7 +143,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable double") {
-                val result = Yaml.default.decodeFromString(Double.serializer().nullable, input)
+                val result = Yaml.decodeFromString(Double.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -152,7 +152,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable double") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(Double.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(Double.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -164,7 +164,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable float") {
-                val result = Yaml.default.decodeFromString(Float.serializer().nullable, input)
+                val result = Yaml.decodeFromString(Float.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -173,7 +173,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable float") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(Float.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(Float.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -185,7 +185,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable boolean") {
-                val result = Yaml.default.decodeFromString(Boolean.serializer().nullable, input)
+                val result = Yaml.decodeFromString(Boolean.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -194,7 +194,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable boolean") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(Boolean.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(Boolean.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -206,7 +206,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable character") {
-                val result = Yaml.default.decodeFromString(Char.serializer().nullable, input)
+                val result = Yaml.decodeFromString(Char.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -215,7 +215,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable character") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(Char.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(Char.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -227,7 +227,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable enum") {
-                val result = Yaml.default.decodeFromString(TestEnum.serializer().nullable, input)
+                val result = Yaml.decodeFromString(TestEnum.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -236,7 +236,7 @@ class YamlNullReadingTest :
 
             context("parsing a null value as a non-nullable enum") {
                 test("throws an appropriate exception") {
-                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.default.decodeFromString(TestEnum.serializer(), input) }
+                    val exception = shouldThrow<UnexpectedNullValueException> { Yaml.decodeFromString(TestEnum.serializer(), input) }
 
                     exception.asClue {
                         it.message shouldBe "Unexpected null or empty value for non-null field."
@@ -248,7 +248,7 @@ class YamlNullReadingTest :
             }
 
             context("parsing a null value as a nullable list") {
-                val result = Yaml.default.decodeFromString(ListSerializer(String.serializer()).nullable, input)
+                val result = Yaml.decodeFromString(ListSerializer(String.serializer()).nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -259,7 +259,7 @@ class YamlNullReadingTest :
                 test("throws an appropriate exception") {
                     val exception =
                         shouldThrow<UnexpectedNullValueException> {
-                            Yaml.default.decodeFromString(ListSerializer(String.serializer()), input)
+                            Yaml.decodeFromString(ListSerializer(String.serializer()), input)
                         }
 
                     exception.asClue {
@@ -275,7 +275,7 @@ class YamlNullReadingTest :
             class ComplexStructureForNull
 
             context("parsing a null value as a nullable object") {
-                val result = Yaml.default.decodeFromString(ComplexStructureForNull.serializer().nullable, input)
+                val result = Yaml.decodeFromString(ComplexStructureForNull.serializer().nullable, input)
 
                 test("returns a null value") {
                     result shouldBe null
@@ -286,7 +286,7 @@ class YamlNullReadingTest :
                 test("throws an appropriate exception") {
                     val exception =
                         shouldThrow<UnexpectedNullValueException> {
-                            Yaml.default.decodeFromString(ComplexStructureForNull.serializer(), input)
+                            Yaml.decodeFromString(ComplexStructureForNull.serializer(), input)
                         }
 
                     exception.asClue {
@@ -302,7 +302,7 @@ class YamlNullReadingTest :
                 test("throws an exception with the correct location information") {
                     val exception =
                         shouldThrow<LocationInformationException> {
-                            Yaml.default.decodeFromString(LocationThrowingSerializer, input)
+                            Yaml.decodeFromString(LocationThrowingSerializer, input)
                         }
 
                     exception.asClue {
@@ -322,7 +322,7 @@ class YamlNullReadingTest :
                     """.trimIndent()
 
                 context("parsing that input as a null node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedNull.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedNull.serializer(), input)
 
                     test("deserializes scalar to double") {
                         result.node.shouldBeInstanceOf<YamlNull>()
@@ -330,7 +330,7 @@ class YamlNullReadingTest :
                 }
 
                 context("parsing that input as a node") {
-                    val result = Yaml.default.decodeFromString(TestClassWithNestedNode.serializer(), input)
+                    val result = Yaml.decodeFromString(TestClassWithNestedNode.serializer(), input)
 
                     test("deserializes node to null") {
                         result.node.shouldBeInstanceOf<YamlNull>()
@@ -342,21 +342,21 @@ class YamlNullReadingTest :
         context("a YAML parser parsing the Core Schema null spellings") {
             listOf("null", "Null", "NULL", "~").forEach { input ->
                 test("reads '$input' as a null value") {
-                    Yaml.default.decodeFromString(String.serializer().nullable, input) shouldBe null
+                    Yaml.decodeFromString(String.serializer().nullable, input) shouldBe null
                 }
 
                 test("reads '$input' as a null node") {
-                    Yaml.default.parseToYamlNode(input).shouldBeInstanceOf<YamlNull>()
+                    Yaml.parseToYamlNode(input).shouldBeInstanceOf<YamlNull>()
                 }
 
                 test("rejects '$input' as a map key") {
-                    val exception = shouldThrow<MalformedYamlException> { Yaml.default.decodeFromString(MapSerializer(String.serializer(), Int.serializer()), "$input: 1") }
+                    val exception = shouldThrow<MalformedYamlException> { Yaml.decodeFromString(MapSerializer(String.serializer(), Int.serializer()), "$input: 1") }
 
                     exception.message shouldBe "Property name must not be null. (To use '$input' as a property name, enclose it in quotes.)"
                 }
 
                 test("keeps quoted '$input' a string") {
-                    Yaml.default.decodeFromString(String.serializer().nullable, "\"$input\"") shouldBe input
+                    Yaml.decodeFromString(String.serializer().nullable, "\"$input\"") shouldBe input
                 }
             }
         }

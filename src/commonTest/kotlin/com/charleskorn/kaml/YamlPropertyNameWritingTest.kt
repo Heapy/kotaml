@@ -30,7 +30,7 @@ class YamlPropertyNameWritingTest :
     FlatFunSpec({
         context("serializing merge-like property names") {
             SingleLineStringStyle.entries.forEach { style ->
-                val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = style))
+                val yaml = Yaml { singleLineStringStyle = style }
 
                 test("round trips a merge-like serial name with $style strings") {
                     val value = MergeNamedProperty(1, 2)
@@ -51,13 +51,10 @@ class YamlPropertyNameWritingTest :
                 }
 
                 val yamlWithNamingStrategy =
-                    Yaml(
-                        configuration =
-                            YamlConfiguration(
-                                singleLineStringStyle = style,
-                                yamlNamingStrategy = YamlNamingStrategy { name -> if (name == "renamed") "<<" else name },
-                            ),
-                    )
+                    Yaml {
+                        singleLineStringStyle = style
+                        yamlNamingStrategy = YamlNamingStrategy { name -> if (name == "renamed") "<<" else name }
+                    }
 
                 test("round trips a merge-like name produced by a naming strategy with $style strings") {
                     val value = StrategyNamedProperty(1, 2)
@@ -82,7 +79,7 @@ class YamlPropertyNameWritingTest :
         context("serializing null-like property names") {
             SingleLineStringStyle.entries.forEach { style ->
                 test("round trips null-like serial names with $style strings") {
-                    val yaml = Yaml(configuration = YamlConfiguration(singleLineStringStyle = style))
+                    val yaml = Yaml { singleLineStringStyle = style }
                     val value = NullLikePropertyNames(1, 2, 3, 4, 5, 6)
 
                     val text = yaml.encodeToString(NullLikePropertyNames.serializer(), value)
@@ -105,12 +102,7 @@ class YamlPropertyNameWritingTest :
                 val encodedKey = if (name.isEmpty()) "? \"\"\n" else "\"$name\""
                 test("round trips '$name' produced by a naming strategy") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    yamlNamingStrategy = YamlNamingStrategy { name },
-                                ),
-                        )
+                        Yaml { yamlNamingStrategy = YamlNamingStrategy { name } }
                     val value = NamedProperty(1)
 
                     val text = yaml.encodeToString(NamedProperty.serializer(), value)
@@ -121,13 +113,10 @@ class YamlPropertyNameWritingTest :
 
                 test("round trips '$name' as the polymorphism property name") {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    polymorphismStyle = PolymorphismStyle.Property,
-                                    polymorphismPropertyName = name,
-                                ),
-                        )
+                        Yaml {
+                            polymorphismStyle = PolymorphismStyle.Property
+                            polymorphismPropertyName = name
+                        }
                     val value = TestSealedStructure.SimpleSealedInt(1)
 
                     val text = yaml.encodeToString(TestSealedStructure.serializer(), value)

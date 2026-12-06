@@ -31,7 +31,7 @@ class JvmYamlWritingTest :
         describe("JVM-specific extensions for YAML writing") {
             describe("writing to a stream") {
                 for (style in listOf(MultiLineStringStyle.Literal, MultiLineStringStyle.Folded)) {
-                    val yaml = Yaml(configuration = YamlConfiguration(multiLineStringStyle = style))
+                    val yaml = Yaml { multiLineStringStyle = style }
 
                     for (trailingLineFeeds in 0..3) {
                         val value = "first\nlast" + "\n".repeat(trailingLineFeeds)
@@ -64,20 +64,15 @@ class JvmYamlWritingTest :
 
                 it("returns the value serialized in the expected YAML form") {
                     val output = ByteArrayOutputStream()
-                    Yaml.default.encodeToStream(String.serializer(), "hello world", output)
+                    Yaml.encodeToStream(String.serializer(), "hello world", output)
 
                     output.toString(Charsets.UTF_8) shouldBe "\"hello world\"\n"
-                    Yaml.default.encodeToString(String.serializer(), "hello world") shouldBe output.toString(Charsets.UTF_8)
+                    Yaml.encodeToString(String.serializer(), "hello world") shouldBe output.toString(Charsets.UTF_8)
                 }
 
                 it("should support block literal style output for multiline strings when configured") {
                     with(
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    multiLineStringStyle = MultiLineStringStyle.Literal,
-                                ),
-                        ),
+                        Yaml { multiLineStringStyle = MultiLineStringStyle.Literal },
                     ) {
                         val output = ByteArrayOutputStream()
                         encodeToStream(String.serializer(), "hello\nworld\nhow are | you?\n", output)
@@ -93,12 +88,7 @@ class JvmYamlWritingTest :
                     }
 
                     with(
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    multiLineStringStyle = MultiLineStringStyle.DoubleQuoted,
-                                ),
-                        ),
+                        Yaml { multiLineStringStyle = MultiLineStringStyle.DoubleQuoted },
                     ) {
                         val output = ByteArrayOutputStream()
                         encodeToStream(String.serializer(), "hello\nworld\nhow are | you?\n", output)
@@ -111,12 +101,7 @@ class JvmYamlWritingTest :
 
                 it("should support configurable scalar quoting") {
                     with(
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.SingleQuoted,
-                                ),
-                        ),
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.SingleQuoted },
                     ) {
                         val output = ByteArrayOutputStream()
                         encodeToStream(String.serializer(), "hello, world", output)
@@ -128,12 +113,7 @@ class JvmYamlWritingTest :
                     }
 
                     with(
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = SingleLineStringStyle.DoubleQuoted,
-                                ),
-                        ),
+                        Yaml { singleLineStringStyle = SingleLineStringStyle.DoubleQuoted },
                     ) {
                         val output = ByteArrayOutputStream()
                         encodeToStream(String.serializer(), "hello, world", output)
@@ -147,12 +127,7 @@ class JvmYamlWritingTest :
 
                 it("should support polymorphic writing with property") {
                     with(
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    polymorphismStyle = PolymorphismStyle.Property,
-                                ),
-                        ),
+                        Yaml { polymorphismStyle = PolymorphismStyle.Property },
                     ) {
                         val output = ByteArrayOutputStream()
                         encodeToStream(Animals.serializer(), Animals(listOf(Animal.Dog("Spock"))), output)
@@ -169,12 +144,7 @@ class JvmYamlWritingTest :
 
                 it("should support polymorphic writing with tag") {
                     with(
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    polymorphismStyle = PolymorphismStyle.Tag,
-                                ),
-                        ),
+                        Yaml { polymorphismStyle = PolymorphismStyle.Tag },
                     ) {
                         val output = ByteArrayOutputStream()
                         encodeToStream(Animals.serializer(), Animals(listOf(Animal.Dog("Spock"))), output)
@@ -191,12 +161,7 @@ class JvmYamlWritingTest :
 
                 it("should support polymorphic writing no tag or property") {
                     with(
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    polymorphismStyle = PolymorphismStyle.None,
-                                ),
-                        ),
+                        Yaml { polymorphismStyle = PolymorphismStyle.None },
                     ) {
                         val output = ByteArrayOutputStream()
                         encodeToStream(Animals.serializer(), Animals(listOf(Animal.Dog("Spock"))), output)
@@ -213,7 +178,7 @@ class JvmYamlWritingTest :
 
             describe("writing to a stream via generic extension function") {
                 val output = ByteArrayOutputStream()
-                Yaml.default.encodeToStream<String>("hello world", output)
+                Yaml.encodeToStream<String>("hello world", output)
 
                 it("returns the value serialized in the expected YAML form") {
                     output.toString(Charsets.UTF_8) shouldBe "\"hello world\"\n"
@@ -231,7 +196,7 @@ class JvmYamlWritingTest :
                         "Plain",
                     )
 
-                Yaml.default.encodeToStream<ThingSL>(thing, output)
+                Yaml.encodeToStream<ThingSL>(thing, output)
                 output.toString(Charsets.UTF_8) shouldBe
                     """
                     name: "Name of Thing"
@@ -254,7 +219,7 @@ class JvmYamlWritingTest :
                         "Plain 1\nPlain 2\nPlain 3\n",
                     )
 
-                Yaml.default.encodeToStream<ThingSL>(thing, output)
+                Yaml.encodeToStream<ThingSL>(thing, output)
                 output.toString(Charsets.UTF_8) shouldBe
                     """
                     name: "Name of Thing"
@@ -289,7 +254,7 @@ class JvmYamlWritingTest :
                         "Plain",
                     )
 
-                Yaml.default.encodeToStream<ThingML>(thing, output)
+                Yaml.encodeToStream<ThingML>(thing, output)
                 output.toString(Charsets.UTF_8) shouldBe
                     """
                     name: "Name of Thing"
@@ -312,7 +277,7 @@ class JvmYamlWritingTest :
                         "Plain 1\nPlain 2\nPlain 3\n",
                     )
 
-                Yaml.default.encodeToStream<ThingML>(thing, output)
+                Yaml.encodeToStream<ThingML>(thing, output)
                 output.toString(Charsets.UTF_8) shouldBe
                     """
                     name: "Name of Thing"

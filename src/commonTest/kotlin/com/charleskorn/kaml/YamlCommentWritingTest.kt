@@ -25,7 +25,7 @@ import kotlinx.serialization.Serializable
 class YamlCommentWritingTest :
     FlatFunSpec({
         test("preserves indentation in separate comment arguments") {
-            Yaml.default.encodeToString(IndentedCommentLines.serializer(), IndentedCommentLines(true)) shouldBe
+            Yaml.encodeToString(IndentedCommentLines.serializer(), IndentedCommentLines(true)) shouldBe
                 """
                 # Example:
                 #   parent:
@@ -34,7 +34,7 @@ class YamlCommentWritingTest :
                 """.trimIndent() + "\n"
         }
         test("splits LF line endings without removing indentation") {
-            Yaml.default.encodeToString(MultilineComment.serializer(), MultilineComment(true)) shouldBe
+            Yaml.encodeToString(MultilineComment.serializer(), MultilineComment(true)) shouldBe
                 """
                 # Example:
                 #   parent:
@@ -43,7 +43,7 @@ class YamlCommentWritingTest :
                 """.trimIndent() + "\n"
         }
         test("splits CRLF and CR line endings") {
-            Yaml.default.encodeToString(CarriageReturnComment.serializer(), CarriageReturnComment(true)) shouldBe
+            Yaml.encodeToString(CarriageReturnComment.serializer(), CarriageReturnComment(true)) shouldBe
                 """
                 # first
                 # second
@@ -52,7 +52,7 @@ class YamlCommentWritingTest :
                 """.trimIndent() + "\n"
         }
         test("preserves blank lines and trailing spaces") {
-            Yaml.default.encodeToString(BlankLineComment.serializer(), BlankLineComment(true)) shouldBe
+            Yaml.encodeToString(BlankLineComment.serializer(), BlankLineComment(true)) shouldBe
                 """
                 #${" "}
                 # first${"  "}
@@ -63,7 +63,7 @@ class YamlCommentWritingTest :
                 """.trimIndent() + "\n"
         }
         test("preserves raw multiline string whitespace") {
-            Yaml.default.encodeToString(RawMultilineComment.serializer(), RawMultilineComment(true)) shouldBe
+            Yaml.encodeToString(RawMultilineComment.serializer(), RawMultilineComment(true)) shouldBe
                 """
                 #${" "}
                 #         Example:
@@ -74,7 +74,7 @@ class YamlCommentWritingTest :
                 """.trimIndent() + "\n"
         }
         test("keeps literal backslash n as comment text") {
-            Yaml.default.encodeToString(LiteralBackslashComment.serializer(), LiteralBackslashComment(true)) shouldBe
+            Yaml.encodeToString(LiteralBackslashComment.serializer(), LiteralBackslashComment(true)) shouldBe
                 """
                 # first\nsecond
                 enabled: true

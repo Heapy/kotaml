@@ -35,9 +35,9 @@ class YamlDocumentLocationTest :
                     val error =
                         shouldThrow<MalformedYamlException> {
                             if (typed) {
-                                Yaml.default.decodeFromString<String>(document)
+                                Yaml.decodeFromString<String>(document)
                             } else {
-                                Yaml.default.parseToYamlNode(document)
+                                Yaml.parseToYamlNode(document)
                             }
                         }
 

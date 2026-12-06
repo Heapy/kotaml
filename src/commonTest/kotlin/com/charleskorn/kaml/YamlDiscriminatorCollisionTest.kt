@@ -44,11 +44,16 @@ class YamlDiscriminatorCollisionTest :
                 DiscriminatorCase("strategy", "type", YamlNamingStrategy { if (it == "typeName") "type" else it }, DiscriminatorModel.Naming(), "typeName"),
             )
         for (case in cases) {
-            val yaml = Yaml(configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Property, polymorphismPropertyName = case.discriminator, yamlNamingStrategy = case.strategy))
+            val yaml =
+                Yaml {
+                    polymorphismStyle = PolymorphismStyle.Property
+                    polymorphismPropertyName = case.discriminator
+                    yamlNamingStrategy = case.strategy
+                }
             for (encodeDefaults in listOf(true, false)) {
                 test("rejects ${case.name} discriminator collision before writing values with defaults=$encodeDefaults") {
                     DiscriminatorValueSerializer.calls = 0
-                    val configured = Yaml(configuration = yaml.configuration.copy(encodeDefaults = encodeDefaults))
+                    val configured = Yaml(yaml) { this.encodeDefaults = encodeDefaults }
                     val sink = Buffer()
                     val error = shouldThrow<SerializationException> { configured.encodeToSink(DiscriminatorModel.serializer(), case.value, sink) }
                     error.message.shouldContain("discriminator")
@@ -68,7 +73,7 @@ class YamlDiscriminatorCollisionTest :
                 DiscriminatorValueSerializer.calls shouldBe 0
             }
             test("keeps ${case.name} model valid with tag polymorphism") {
-                val tagged = Yaml(configuration = yaml.configuration.copy(polymorphismStyle = PolymorphismStyle.Tag))
+                val tagged = Yaml(yaml) { polymorphismStyle = PolymorphismStyle.Tag }
                 tagged.decodeFromString<DiscriminatorModel>(tagged.encodeToString(DiscriminatorModel.serializer(), case.value)) shouldBe case.value
             }
             test("round trips non-colliding subtype with ${case.name} configuration and nested values") {
@@ -77,7 +82,7 @@ class YamlDiscriminatorCollisionTest :
             }
         }
         test("does not reserve discriminator for ordinary non-polymorphic objects") {
-            val yaml = Yaml(configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Property))
+            val yaml = Yaml { polymorphismStyle = PolymorphismStyle.Property }
             val value = DiscriminatorModel.Direct("actual")
             yaml.decodeFromString<DiscriminatorModel.Direct>(yaml.encodeToString(value)) shouldBe value
         }

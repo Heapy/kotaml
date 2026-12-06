@@ -30,7 +30,7 @@ import okio.Buffer
 class YamlBlockScalarWritingTest :
     FlatFunSpec({
         for (style in listOf(MultiLineStringStyle.Literal, MultiLineStringStyle.Folded)) {
-            val yaml = Yaml(configuration = YamlConfiguration(multiLineStringStyle = style))
+            val yaml = Yaml { multiLineStringStyle = style }
 
             for (trailingLineFeeds in 0..3) {
                 val value = "first\nlast" + "\n".repeat(trailingLineFeeds)
@@ -77,7 +77,7 @@ class YamlBlockScalarWritingTest :
 
             for (sequenceStyle in SequenceStyle.entries) {
                 test("preserves the final $style scalar in a $sequenceStyle sequence") {
-                    val sequenceYaml = Yaml(configuration = yaml.configuration.copy(sequenceStyle = sequenceStyle))
+                    val sequenceYaml = Yaml(yaml) { this.sequenceStyle = sequenceStyle }
                     val input = listOf("first", "last\n\n\n")
                     val output = sequenceYaml.encodeToString(ListSerializer(String.serializer()), input)
                     val sink = Buffer()
@@ -112,9 +112,9 @@ class YamlBlockScalarWritingTest :
 
         test("preserves trailing line feeds when property annotations request block styles") {
             val input = AnnotatedBlockScalars("literal\n\n\n", "folded\n\n\n")
-            val output = Yaml.default.encodeToString(input)
+            val output = Yaml.encodeToString(input)
 
-            Yaml.default.decodeFromString<AnnotatedBlockScalars>(output) shouldBe input
+            Yaml.decodeFromString<AnnotatedBlockScalars>(output) shouldBe input
         }
     })
 

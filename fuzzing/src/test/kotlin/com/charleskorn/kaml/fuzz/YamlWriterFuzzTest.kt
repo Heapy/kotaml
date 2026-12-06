@@ -23,7 +23,6 @@ import com.charleskorn.kaml.MultiLineStringStyle
 import com.charleskorn.kaml.SequenceStyle
 import com.charleskorn.kaml.SingleLineStringStyle
 import com.charleskorn.kaml.Yaml
-import com.charleskorn.kaml.YamlConfiguration
 import com.charleskorn.kaml.YamlNamingStrategy
 import com.code_intelligence.jazzer.junit.FuzzTest
 import kotlinx.serialization.Serializable
@@ -41,16 +40,13 @@ class YamlWriterFuzzTest {
         val options = input[0].toInt() and 0xff
         val value = input.decodeToString(startIndex = 1)
         val yaml =
-            Yaml(
-                configuration =
-                    YamlConfiguration(
-                        singleLineStringStyle = SingleLineStringStyle.entries[options and 3],
-                        multiLineStringStyle = MultiLineStringStyle.entries[(options shr 2 and 7) % MultiLineStringStyle.entries.size],
-                        sequenceStyle = if (options and 32 == 0) SequenceStyle.Block else SequenceStyle.Flow,
-                        encodeDefaults = options and 64 == 0,
-                        yamlNamingStrategy = YamlNamingStrategy.SnakeCase,
-                    ),
-            )
+            Yaml {
+                singleLineStringStyle = SingleLineStringStyle.entries[options and 3]
+                multiLineStringStyle = MultiLineStringStyle.entries[(options shr 2 and 7) % MultiLineStringStyle.entries.size]
+                sequenceStyle = if (options and 32 == 0) SequenceStyle.Block else SequenceStyle.Flow
+                encodeDefaults = options and 64 == 0
+                yamlNamingStrategy = YamlNamingStrategy.SnakeCase
+            }
         val scalar = yaml.encodeToString(value)
         check(yaml.decodeFromString<String>(scalar) == value) { "Scalar round trip failed for ${input.toHexString()}" }
         val model = FuzzRecord(value, mapOf(value to listOf(null, value, "null")))

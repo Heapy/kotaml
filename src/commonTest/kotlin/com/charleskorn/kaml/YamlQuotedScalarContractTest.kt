@@ -40,7 +40,7 @@ class YamlQuotedScalarContractTest :
             )
         val configurations = listOf(null) + SingleLineStringStyle.entries
         for (style in configurations) {
-            val yaml = if (style == null) Yaml.default else Yaml(configuration = YamlConfiguration(singleLineStringStyle = style))
+            val yaml = if (style == null) Yaml else Yaml { singleLineStringStyle = style }
             for ((content, plainTag) in examples) {
                 val effectiveStyle = style ?: SingleLineStringStyle.DoubleQuoted
                 val expectedScalar = quotedContractText(content, effectiveStyle, plainTag != Tag.STR)

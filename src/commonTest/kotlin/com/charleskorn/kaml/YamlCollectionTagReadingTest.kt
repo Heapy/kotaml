@@ -56,23 +56,23 @@ class YamlCollectionTagReadingTest :
                                 shouldThrow<MalformedYamlException> {
                                     when (api) {
                                         "node" -> {
-                                            Yaml.default.parseToYamlNode(document)
+                                            Yaml.parseToYamlNode(document)
                                         }
 
                                         "typed string" -> {
                                             when (shape) {
-                                                "root" -> Yaml.default.decodeFromString<String>(document)
-                                                "list" -> Yaml.default.decodeFromString<List<String>>(document)
-                                                else -> Yaml.default.decodeFromString<Map<String, String>>(document)
+                                                "root" -> Yaml.decodeFromString<String>(document)
+                                                "list" -> Yaml.decodeFromString<List<String>>(document)
+                                                else -> Yaml.decodeFromString<Map<String, String>>(document)
                                             }
                                         }
 
                                         else -> {
                                             val sourceBuffer = Buffer().writeUtf8(document)
                                             when (shape) {
-                                                "root" -> Yaml.default.decodeFromSource<String>(sourceBuffer)
-                                                "list" -> Yaml.default.decodeFromSource<List<String>>(sourceBuffer)
-                                                else -> Yaml.default.decodeFromSource<Map<String, String>>(sourceBuffer)
+                                                "root" -> Yaml.decodeFromSource<String>(sourceBuffer)
+                                                "list" -> Yaml.decodeFromSource<List<String>>(sourceBuffer)
+                                                else -> Yaml.decodeFromSource<Map<String, String>>(sourceBuffer)
                                             }
                                         }
                                     }
@@ -90,65 +90,65 @@ class YamlCollectionTagReadingTest :
                 "%YAML 1.2\n---\n!!$tag hello" to Location(3, 1),
             )) {
                 test("validates expanded tag and its actual root location in $document") {
-                    val error = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode(document) }
+                    val error = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode(document) }
                     error.message shouldBe "Tag '!!$tag' requires a $kind value."
                     error.path shouldBe YamlPath.root.withError(location)
                 }
             }
             test("rejects !!$tag on a scalar mapping key") {
-                val error = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode("!!$tag key: value") }
+                val error = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode("!!$tag key: value") }
                 error.message shouldBe "Tag '!!$tag' requires a $kind value."
                 error.location shouldBe Location(1, 1)
             }
             test("validates !!$tag even in an ignored object property") {
-                val yaml = Yaml(configuration = YamlConfiguration(strictMode = false))
+                val yaml = Yaml { strictMode = false }
                 shouldThrow<MalformedYamlException> { yaml.decodeFromString<CollectionTagProperty>("value: ok\nignored: !!$tag hello") }
             }
             test("local !$tag remains a custom tag") {
-                val node = Yaml.default.parseToYamlNode("!$tag hello").shouldBeInstanceOf<YamlTaggedNode>()
+                val node = Yaml.parseToYamlNode("!$tag hello").shouldBeInstanceOf<YamlTaggedNode>()
                 node.tag shouldBe "!$tag"
                 node.innerNode.shouldBeInstanceOf<YamlScalar>().content shouldBe "hello"
-                Yaml.default.decodeFromString<String>("!$tag hello") shouldBe "hello"
+                Yaml.decodeFromString<String>("!$tag hello") shouldBe "hello"
             }
         }
         for (source in listOf("!!seq []", "!!seq [one, two]", "!!seq\n- one\n- two")) {
             test("preserves a valid sequence tag and typed list for $source") {
-                val node = Yaml.default.parseToYamlNode(source).shouldBeInstanceOf<YamlTaggedNode>()
+                val node = Yaml.parseToYamlNode(source).shouldBeInstanceOf<YamlTaggedNode>()
                 node.tag shouldBe "tag:yaml.org,2002:seq"
                 val expected = if (source.endsWith("[]")) emptyList() else listOf("one", "two")
                 node.innerNode
                     .shouldBeInstanceOf<YamlList>()
                     .items
                     .map { it.yamlScalar.content } shouldBe expected
-                Yaml.default.decodeFromString<List<String>>(source) shouldBe expected
+                Yaml.decodeFromString<List<String>>(source) shouldBe expected
             }
         }
         for (source in listOf("!!map {}", "!!map {key: value}", "!!map\nkey: value")) {
             test("preserves a valid mapping tag and typed map for $source") {
-                val node = Yaml.default.parseToYamlNode(source).shouldBeInstanceOf<YamlTaggedNode>()
+                val node = Yaml.parseToYamlNode(source).shouldBeInstanceOf<YamlTaggedNode>()
                 node.tag shouldBe "tag:yaml.org,2002:map"
                 node.innerNode.shouldBeInstanceOf<YamlMap>()
                 val expected = if (source.endsWith("{}")) emptyMap() else mapOf("key" to "value")
-                Yaml.default.decodeFromString<Map<String, String>>(source) shouldBe expected
+                Yaml.decodeFromString<Map<String, String>>(source) shouldBe expected
             }
         }
         test("reads nested standard collection tags") {
-            Yaml.default.decodeFromString<List<Map<String, List<Int>>>>("!!seq [!!map {items: !!seq [1, 2]}]") shouldBe
+            Yaml.decodeFromString<List<Map<String, List<Int>>>>("!!seq [!!map {items: !!seq [1, 2]}]") shouldBe
                 listOf(mapOf("items" to listOf(1, 2)))
         }
         test("reports the nested mismatched collection rather than an outer wrapper") {
-            val error = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode("!!seq [!!map hello]") }
+            val error = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode("!!seq [!!map hello]") }
             val location = Location(1, 8)
             error.path shouldBe YamlPath.root.withListEntry(0, location).withError(location)
         }
         test("validates collection kind before reading its children") {
-            val error = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode("!!seq {key: [}") }
+            val error = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode("!!seq {key: [}") }
             error.message shouldBe "Tag '!!seq' requires a sequence value."
         }
         test("hand-built tagged nodes remain available without reader validation") {
             val node = YamlTaggedNode("tag:yaml.org,2002:seq", YamlScalar("hello", YamlPath.root))
             node.innerNode.yamlScalar.content shouldBe "hello"
-            Yaml.default.decodeFromYamlNode<String>(node) shouldBe "hello"
+            Yaml.decodeFromYamlNode<String>(node) shouldBe "hello"
         }
     })
 

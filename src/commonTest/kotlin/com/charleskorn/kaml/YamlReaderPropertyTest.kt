@@ -43,10 +43,10 @@ class YamlReaderPropertyTest :
                 checkAll(config, Arb.list(Arb.boolean(), 1..20)) { wrappers ->
                     val document = wrappers.fold("value") { child, list -> if (list) "[$child]" else "{key: $child}" }
                     val depth = wrappers.size
-                    Yaml(configuration = YamlConfiguration(maxNestingDepth = depth)).parseToYamlNode(document)
+                    Yaml { maxNestingDepth = depth }.parseToYamlNode(document)
                     val failure =
                         shouldThrow<MalformedYamlException> {
-                            Yaml(configuration = YamlConfiguration(maxNestingDepth = depth - 1)).parseToYamlNode(document)
+                            Yaml { maxNestingDepth = depth - 1 }.parseToYamlNode(document)
                         }
                     failure.message shouldBe "Maximum YAML nesting depth of ${depth - 1} exceeded."
                 }
@@ -54,8 +54,8 @@ class YamlReaderPropertyTest :
             test("aliases respect exact budget and relocate expanded list paths, seed=$seed") {
                 checkAll(config, Arb.int(2..20), Arb.int()) { copies, value ->
                     val document = "base: &base [$value]\nrefs: [" + List(copies) { "*base" }.joinToString(", ") + "]"
-                    val configuration = YamlConfiguration(anchorsAndAliases = AnchorsAndAliases.Permitted(copies.toUInt()))
-                    val root = Yaml(configuration = configuration).parseToYamlNode(document).yamlMap
+                    val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = copies.toUInt() } }
+                    val root = yaml.parseToYamlNode(document).yamlMap
                     val references = root.get<YamlList>("refs")!!
                     references.items.forEachIndexed { index, node ->
                         node.yamlList.items
@@ -68,16 +68,16 @@ class YamlReaderPropertyTest :
                             .toHumanReadableString() shouldBe "refs[$index]->&base[0]"
                     }
                     shouldThrow<ForbiddenAnchorOrAliasException> {
-                        Yaml(configuration = configuration.copy(anchorsAndAliases = AnchorsAndAliases.Permitted((copies - 1).toUInt()))).parseToYamlNode(document)
+                        Yaml(yaml) { anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = (copies - 1).toUInt() } }.parseToYamlNode(document)
                     }
                     shouldThrow<MalformedYamlException> {
-                        Yaml(configuration = configuration.copy(maxNestingDepth = 2)).parseToYamlNode(document)
+                        Yaml(yaml) { maxNestingDepth = 2 }.parseToYamlNode(document)
                     }
                 }
             }
             test("merge precedence keeps explicit entries and the first merged mapping, seed=$seed") {
                 checkAll(config, Arb.int(), Arb.int()) { first, second ->
-                    val yaml = Yaml(configuration = YamlConfiguration(anchorsAndAliases = AnchorsAndAliases.Permitted()))
+                    val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted {} }
                     val document =
                         """
                         first: &first {shared: $first, inherited: $first}
@@ -89,14 +89,14 @@ class YamlReaderPropertyTest :
             }
             test("duplicate key text is rejected regardless of value, seed=$seed") {
                 checkAll(config, Arb.int(), Arb.int()) { first, second ->
-                    shouldThrow<DuplicateKeyException> { Yaml.default.parseToYamlNode("{key: $first, 'key': $second}") }
+                    shouldThrow<DuplicateKeyException> { Yaml.parseToYamlNode("{key: $first, 'key': $second}") }
                 }
             }
             test("collection tags require matching node kinds, seed=$seed") {
                 checkAll(config, Arb.int()) { value ->
-                    shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode("!!seq $value") }
-                    shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode("!!map [$value]") }
-                    Yaml.default
+                    shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode("!!seq $value") }
+                    shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode("!!map [$value]") }
+                    Yaml
                         .parseToYamlNode("!!seq [$value]")
                         .yamlTaggedNode.innerNode.yamlList.items
                         .single()
@@ -118,7 +118,12 @@ class YamlReaderPropertyTest :
                                 else -> document.take(at) + alphabet[edit % alphabet.length] + document.drop(at + 1)
                             }
                     }
-                    val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 12, codePointLimit = 2048, anchorsAndAliases = AnchorsAndAliases.Permitted()))
+                    val yaml =
+                        Yaml {
+                            maxNestingDepth = 12
+                            codePointLimit = 2048
+                            anchorsAndAliases = AnchorsAndAliases.Permitted {}
+                        }
                     val fromString = parseOutcome { yaml.parseToYamlNode(document) }
                     val fromSource = parseOutcome { yaml.parseToYamlNode(Buffer().writeUtf8(document)) }
                     fromString shouldBe fromSource
@@ -138,5 +143,5 @@ private fun parseOutcome(parse: () -> YamlNode): String {
             return "error: ${error::class.simpleName}: ${error.message} at ${error.path}"
         }
     // An encoding failure after a successful parse must not be mistaken for rejected input.
-    return "tree: " + Yaml.default.encodeToString<YamlNode>(node)
+    return "tree: " + Yaml.encodeToString<YamlNode>(node)
 }

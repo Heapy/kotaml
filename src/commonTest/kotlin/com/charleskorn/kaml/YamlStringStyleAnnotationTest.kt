@@ -53,13 +53,10 @@ class YamlStringStyleAnnotationTest :
                     )
                 for (configuredStyle in SingleLineStringStyle.entries) {
                     val yaml =
-                        Yaml(
-                            configuration =
-                                YamlConfiguration(
-                                    singleLineStringStyle = configuredStyle,
-                                    ambiguousQuoteStyle = quoteStyle,
-                                ),
-                        )
+                        Yaml {
+                            singleLineStringStyle = configuredStyle
+                            ambiguousQuoteStyle = quoteStyle
+                        }
                     test("annotations override $configuredStyle for '$text' with $quoteStyle ambiguous quoting") {
                         yaml.shouldRoundTripAnnotatedStyles(text, configuredStyle, expected)
                     }
@@ -89,13 +86,10 @@ class YamlStringStyleAnnotationTest :
                 for (configuredStyle in SingleLineStringStyle.entries) {
                     test("Char annotations override $configuredStyle for '$character' with $quoteStyle ambiguous quoting") {
                         val yaml =
-                            Yaml(
-                                configuration =
-                                    YamlConfiguration(
-                                        singleLineStringStyle = configuredStyle,
-                                        ambiguousQuoteStyle = quoteStyle,
-                                    ),
-                            )
+                            Yaml {
+                                singleLineStringStyle = configuredStyle
+                                ambiguousQuoteStyle = quoteStyle
+                            }
                         yaml.shouldRoundTripAnnotatedStyles(character, configuredStyle, expected)
                         yaml.shouldRoundTripAnnotatedStyles<Char?>(character, configuredStyle, expected)
                     }
@@ -105,8 +99,8 @@ class YamlStringStyleAnnotationTest :
 
         test("keeps annotated nullable Char and enum properties null") {
             val expected = SingleLineStringStyle.entries.associateWith { "null" }
-            Yaml.default.shouldRoundTripAnnotatedStyles<Char?>(null, SingleLineStringStyle.DoubleQuoted, expected)
-            Yaml.default.shouldRoundTripAnnotatedStyles<AnnotatedStyleKind?>(null, SingleLineStringStyle.DoubleQuoted, expected)
+            Yaml.shouldRoundTripAnnotatedStyles<Char?>(null, SingleLineStringStyle.DoubleQuoted, expected)
+            Yaml.shouldRoundTripAnnotatedStyles<AnnotatedStyleKind?>(null, SingleLineStringStyle.DoubleQuoted, expected)
         }
     })
 

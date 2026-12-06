@@ -29,7 +29,7 @@ class YamlNestingDepthTest :
     FlatFunSpec({
         for (shape in listOf("sequence", "mapping", "mixed")) {
             for (limit in listOf(1, 4, 12)) {
-                val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = limit))
+                val yaml = Yaml { maxNestingDepth = limit }
                 test("accepts $shape nesting at configured depth $limit") {
                     yaml.parseToYamlNode(nestedDocument(limit, shape)).contentToString().isNotEmpty() shouldBe true
                 }
@@ -41,18 +41,18 @@ class YamlNestingDepthTest :
             }
             test("rejects depth 10000 $shape deterministically with the default limit") {
                 val document = nestedDocument(10000, shape)
-                val error = shouldThrow<MalformedYamlException> { Yaml.default.parseToYamlNode(document) }
+                val error = shouldThrow<MalformedYamlException> { Yaml.parseToYamlNode(document) }
                 error.message shouldBe "Maximum YAML nesting depth of 50 exceeded."
             }
         }
         test("reports the first excess collection exact path and coordinates") {
-            val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 2))
+            val yaml = Yaml { maxNestingDepth = 2 }
             val error = shouldThrow<MalformedYamlException> { yaml.parseToYamlNode("items:\n  - [value]") }
             error.path.toHumanReadableString() shouldBe "items[0]"
             error.location shouldBe Location(2, 5)
         }
         test("supports zero for scalar-only input, including null and tagged scalar") {
-            val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 0))
+            val yaml = Yaml { maxNestingDepth = 0 }
             yaml.decodeFromString<String>("value") shouldBe "value"
             yaml.decodeFromString<String?>("null") shouldBe null
             yaml.decodeFromString<String>("!custom value") shouldBe "value"
@@ -61,19 +61,19 @@ class YamlNestingDepthTest :
             }
         }
         test("rejects negative configuration, including copy") {
-            shouldThrow<IllegalArgumentException> { YamlConfiguration(maxNestingDepth = -1) }
-            shouldThrow<IllegalArgumentException> { YamlConfiguration().copy(maxNestingDepth = -1) }
+            shouldThrow<IllegalArgumentException> { Yaml { maxNestingDepth = -1 } }
+            shouldThrow<IllegalArgumentException> { Yaml(Yaml) { maxNestingDepth = -1 } }
         }
         test("resets depth between siblings rather than counting collections cumulatively") {
-            val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 2))
+            val yaml = Yaml { maxNestingDepth = 2 }
             yaml.decodeFromString<List<List<String>>>("[[one], [two], [three]]") shouldBe listOf(listOf("one"), listOf("two"), listOf("three"))
         }
         test("typed decoding enforces depth before deserialization") {
-            val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 2))
+            val yaml = Yaml { maxNestingDepth = 2 }
             shouldThrow<MalformedYamlException> { yaml.decodeFromString<List<List<String>>>("[[[value]]]") }
         }
         test("accepts default limit boundary") {
-            Yaml.default
+            Yaml
                 .parseToYamlNode(nestedDocument(50, "mixed"))
                 .contentToString()
                 .isNotEmpty() shouldBe true
@@ -81,25 +81,25 @@ class YamlNestingDepthTest :
         for (depth in listOf(49, 50)) {
             test("decodes a recursive model at depth $depth with the default limit") {
                 val document = "{child: ".repeat(depth) + "null" + "}".repeat(depth)
-                val decoded = Yaml.default.decodeFromString<DepthRecursiveModel>(document)
+                val decoded = Yaml.decodeFromString<DepthRecursiveModel>(document)
                 generateSequence(decoded) { it.child }.count() shouldBe depth
             }
         }
         test("rejects a recursive model beyond the default limit") {
             val document = "{child: ".repeat(51) + "null" + "}".repeat(51)
-            shouldThrow<MalformedYamlException> { Yaml.default.decodeFromString<DepthRecursiveModel>(document) }
+            shouldThrow<MalformedYamlException> { Yaml.decodeFromString<DepthRecursiveModel>(document) }
                 .message shouldBe "Maximum YAML nesting depth of 50 exceeded."
         }
         test("counts both models and lists in recursive typed decoding") {
             val document = "{children: [".repeat(25) + "null" + "]}".repeat(25)
-            val decoded = Yaml.default.decodeFromString<DepthRecursiveList>(document)
+            val decoded = Yaml.decodeFromString<DepthRecursiveList>(document)
             generateSequence(decoded) { it.children.singleOrNull() }.count() shouldBe 25
             shouldThrow<MalformedYamlException> {
-                Yaml.default.decodeFromString<DepthRecursiveList>("{children: [$document]}")
+                Yaml.decodeFromString<DepthRecursiveList>("{children: [$document]}")
             }
         }
         test("a YamlNode property includes its enclosing model in the depth") {
-            val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 2))
+            val yaml = Yaml { maxNestingDepth = 2 }
             yaml
                 .decodeFromString<DepthNodeModel>("node: [value]")
                 .node.yamlList.items
@@ -108,23 +108,31 @@ class YamlNestingDepthTest :
             shouldThrow<MalformedYamlException> { yaml.decodeFromString<DepthNodeModel>("node: [[value]]") }
         }
         test("ignored fields are subject to the same depth limit") {
-            val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 2, strictMode = false))
+            val yaml =
+                Yaml {
+                    maxNestingDepth = 2
+                    strictMode = false
+                }
             yaml.decodeFromString<DepthRecursiveModel>("unknown: [value]").child shouldBe null
             shouldThrow<MalformedYamlException> { yaml.decodeFromString<DepthRecursiveModel>("unknown: [[value]]") }
         }
         test("tree and typed map decoding agree on collection depth") {
             val document = "{a: {b: 1}}"
-            val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 2))
+            val yaml = Yaml { maxNestingDepth = 2 }
             yaml
                 .parseToYamlNode(document)
                 .yamlMap.entries.size shouldBe 1
             yaml.decodeFromString<Map<String, Map<String, Int>>>(document) shouldBe mapOf("a" to mapOf("b" to 1))
-            val shallowYaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 1))
+            val shallowYaml = Yaml { maxNestingDepth = 1 }
             shouldThrow<MalformedYamlException> { shallowYaml.parseToYamlNode(document) }
             shouldThrow<MalformedYamlException> { shallowYaml.decodeFromString<Map<String, Map<String, Int>>>(document) }
         }
         test("aliases cannot grow a tree beyond the depth limit before path copying") {
-            val yaml = Yaml(configuration = YamlConfiguration(maxNestingDepth = 3, anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = null)))
+            val yaml =
+                Yaml {
+                    maxNestingDepth = 3
+                    anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = null }
+                }
             val prefix = "a: &a [value]\nb: &b [*a]\n"
             yaml
                 .parseToYamlNode(prefix)
@@ -135,19 +143,23 @@ class YamlNestingDepthTest :
             error.location shouldBe Location(3, 8)
         }
         test("merge syntax is subject to the same collection depth limit") {
-            val configuration = YamlConfiguration(maxNestingDepth = 3, anchorsAndAliases = AnchorsAndAliases.Permitted())
+            val yaml =
+                Yaml {
+                    maxNestingDepth = 3
+                    anchorsAndAliases = AnchorsAndAliases.Permitted {}
+                }
             val document = "a: &a {key: value}\nb: {<<: *a}"
-            Yaml(configuration = configuration)
+            yaml
                 .parseToYamlNode(document)
                 .yamlMap.entries.size shouldBe 2
             shouldThrow<MalformedYamlException> {
-                Yaml(configuration = configuration.copy(maxNestingDepth = 2)).parseToYamlNode(document)
+                Yaml(yaml) { maxNestingDepth = 2 }.parseToYamlNode(document)
             }
         }
         for (document in listOf("a:\n  b:\n    c: value", "-\n  -\n    - value")) {
             test("enforces the limit for block collections in '$document'") {
-                Yaml(configuration = YamlConfiguration(maxNestingDepth = 3)).parseToYamlNode(document)
-                shouldThrow<MalformedYamlException> { Yaml(configuration = YamlConfiguration(maxNestingDepth = 2)).parseToYamlNode(document) }
+                Yaml { maxNestingDepth = 3 }.parseToYamlNode(document)
+                shouldThrow<MalformedYamlException> { Yaml { maxNestingDepth = 2 }.parseToYamlNode(document) }
             }
         }
     })

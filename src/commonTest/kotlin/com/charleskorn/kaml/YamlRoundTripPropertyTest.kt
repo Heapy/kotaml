@@ -47,16 +47,14 @@ class YamlRoundTripPropertyTest :
         for (seed in listOf(137L, null)) {
             val config = PropTestConfig(iterations = 150, seed = seed ?: PropertyTesting.defaultSeed)
             test("strings round trip across writer styles, seed=$seed") {
-                checkAll(config, yamlText, writerConfiguration) { value, configuration ->
-                    val yaml = Yaml(configuration = configuration)
+                checkAll(config, yamlText, writers) { value, yaml ->
                     val document = yaml.encodeToString(value)
                     yaml.decodeFromString<String>(document) shouldBe value
                     yaml.decodeFromSource<String>(Buffer().writeUtf8(document)) shouldBe value
                 }
             }
             test("models preserve maps, nulls, defaults and integer boundaries, seed=$seed") {
-                checkAll(config, recordArb, writerConfiguration) { value, configuration ->
-                    val yaml = Yaml(configuration = configuration)
+                checkAll(config, recordArb, writers) { value, yaml ->
                     val document = yaml.encodeToString(value)
                     withClue("YAML document:\n$document") {
                         yaml.decodeFromString<PropertyRecord>(document) shouldBe value
@@ -65,19 +63,19 @@ class YamlRoundTripPropertyTest :
             }
             test("polymorphic payloads round trip with tag and property discriminators, seed=$seed") {
                 checkAll(config, payloadArb, Arb.boolean()) { value, property ->
-                    val yaml = Yaml(configuration = YamlConfiguration(polymorphismStyle = if (property) PolymorphismStyle.Property else PolymorphismStyle.Tag))
+                    val yaml = Yaml { polymorphismStyle = if (property) PolymorphismStyle.Property else PolymorphismStyle.Tag }
                     yaml.decodeFromString<PropertyPayload>(yaml.encodeToString(value)) shouldBe value
                 }
             }
             test("tree relocation preserves content and updates every descendant path, seed=$seed") {
                 checkAll(config, recordArb) { value ->
-                    val original = Yaml.default.parseToYamlNode(Yaml.default.encodeToString(value))
+                    val original = Yaml.parseToYamlNode(Yaml.encodeToString(value))
                     val destination = YamlPath.root.withMapElementKey("grafted", Location(3, 4)).withMapElementValue(Location(3, 13))
                     val relocated = original.withPath(destination)
                     relocated.equivalentContentTo(original) shouldBe true
                     assertRelocated(original, relocated, original.path, destination)
-                    val encoded = Yaml.default.encodeToString<YamlNode>(relocated)
-                    Yaml.default.decodeFromString<PropertyRecord>(encoded) shouldBe value
+                    val encoded = Yaml.encodeToString<YamlNode>(relocated)
+                    Yaml.decodeFromString<PropertyRecord>(encoded) shouldBe value
                 }
             }
             test("signed decimal and unsigned radix spellings preserve integer values, seed=$seed") {
@@ -100,15 +98,15 @@ private val yamlText: Arb<String> =
         Arb.list(Arb.element(listOf("a", "Z", "0", " ", "\t", "\n", "\r", "'", "\"", "\\", ":", "#", "[", "]", "{", "}", "*", "&", "!", "é", "я", "漢", "😀")), 0..32).map { it.joinToString("") },
     )
 
-private val writerConfiguration =
+private val writers =
     Arb.bind(Arb.int(0..3), Arb.int(0..4), Arb.boolean(), Arb.boolean()) { single, multi, flow, defaults ->
-        YamlConfiguration(
-            singleLineStringStyle = SingleLineStringStyle.entries[single],
-            multiLineStringStyle = MultiLineStringStyle.entries[multi],
-            sequenceStyle = if (flow) SequenceStyle.Flow else SequenceStyle.Block,
-            encodeDefaults = defaults,
-            yamlNamingStrategy = if (defaults) YamlNamingStrategy.SnakeCase else YamlNamingStrategy.KebabCase,
-        )
+        Yaml {
+            singleLineStringStyle = SingleLineStringStyle.entries[single]
+            multiLineStringStyle = MultiLineStringStyle.entries[multi]
+            sequenceStyle = if (flow) SequenceStyle.Flow else SequenceStyle.Block
+            encodeDefaults = defaults
+            yamlNamingStrategy = if (defaults) YamlNamingStrategy.SnakeCase else YamlNamingStrategy.KebabCase
+        }
     }
 
 @Serializable

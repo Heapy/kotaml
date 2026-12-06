@@ -36,8 +36,8 @@ import okio.buffer
 /**
  * Reads and writes YAML documents using kotlinx.serialization serializers.
  *
- * Use [default] for the default settings, or create an instance with a [configuration] and
- * [serializersModule]. Reading expects a single document. Use [parseToYamlNode] to inspect it without
+ * Use `Yaml` for the default settings or `Yaml { ... }` to configure a format with [YamlBuilder].
+ * Reading expects a single document. Use [parseToYamlNode] to inspect it without
  * a Kotlin model, or [decodeFromYamlNode] to decode a tree you already have.
  *
  * Sources and sinks supplied by the caller remain open. Encoding to a sink flushes it when the
@@ -48,18 +48,20 @@ import okio.buffer
  * callbacks to support it as well.
  *
  * ```kotlin
- * val document = Yaml.default.parseToYamlNode("port: 8080")
+ * val document = Yaml.parseToYamlNode("port: 8080")
  * val port = document.yamlMap.getScalar("port")!!.toInt()
  * ```
  *
  * @param serializersModule contextual and polymorphic serializers available during encoding and decoding.
  */
-public class Yaml(
-    override val serializersModule: SerializersModule = EmptySerializersModule(),
-    public val configuration: YamlConfiguration = YamlConfiguration(),
+public sealed class Yaml protected constructor(
+    final override val serializersModule: SerializersModule,
+    public val configuration: YamlConfiguration,
 ) : StringFormat {
-    public companion object {
-        public val default: Yaml = Yaml()
+    public companion object : Yaml(EmptySerializersModule(), YamlConfiguration()) {
+        /** Alias for the default format, also available as `Yaml`. */
+        @Deprecated("Use Yaml for the default format.", ReplaceWith("Yaml", "com.charleskorn.kaml.Yaml"))
+        public val default: Yaml get() = this
     }
 
     public inline fun <reified T> decodeFromYamlNode(node: YamlNode): T = decodeFromYamlNode(serializersModule.serializer<T>(), node)
@@ -72,7 +74,7 @@ public class Yaml(
         return input.decodeSerializableValue(deserializer)
     }
 
-    override fun <T> decodeFromString(
+    final override fun <T> decodeFromString(
         deserializer: DeserializationStrategy<T>,
         string: String,
     ): T = decodeFromSource(deserializer, string.bufferedSource())
@@ -119,7 +121,7 @@ public class Yaml(
     }
 
     /** Encodes [value] as YAML. The result ends with a line break. */
-    override fun <T> encodeToString(
+    final override fun <T> encodeToString(
         serializer: SerializationStrategy<T>,
         value: T,
     ): String {

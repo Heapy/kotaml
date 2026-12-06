@@ -34,10 +34,10 @@ class YamlContentPolymorphicSerializerTest :
         context("a YAML parser") {
             context("parsing polymorphic values with PolymorphismStyle.None") {
                 val polymorphicYaml =
-                    Yaml(
-                        serializersModule = polymorphicModule,
-                        configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.None),
-                    )
+                    Yaml {
+                        serializersModule = polymorphicModule
+                        polymorphismStyle = PolymorphismStyle.None
+                    }
 
                 context("given some input where the value should be a sealed class") {
                     val input =
@@ -141,10 +141,10 @@ class YamlContentPolymorphicSerializerTest :
         context("a YAML serializer") {
             context("serializing polymorphic values with custom serializer") {
                 val polymorphicYaml =
-                    Yaml(
-                        serializersModule = polymorphicModule,
-                        configuration = YamlConfiguration(polymorphismStyle = PolymorphismStyle.Tag),
-                    )
+                    Yaml {
+                        serializersModule = polymorphicModule
+                        polymorphismStyle = PolymorphismStyle.Tag
+                    }
 
                 context("serializing a sealed type") {
                     val input = TestSealedStructure.SimpleSealedInt(5)
