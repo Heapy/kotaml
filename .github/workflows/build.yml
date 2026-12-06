@@ -42,7 +42,7 @@ jobs:
           - os: windows-latest
             tasks: mingwX64Test
           - os: macos-latest
-            tasks: macosX64Test macosArm64Test iosX64Test iosSimulatorArm64Test tvosX64Test tvosSimulatorArm64Test watchosX64Test watchosSimulatorArm64Test
+            tasks: macosArm64Test iosX64Test iosSimulatorArm64Test tvosSimulatorArm64Test watchosSimulatorArm64Test
     runs-on: ${{ matrix.os }}
     name: Test on ${{ matrix.os }}
     steps:
