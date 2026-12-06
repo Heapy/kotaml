@@ -78,7 +78,7 @@ class YamlStringTagReadingTest :
         }
 
         test("preserves an explicitly tagged string through anchors and aliases") {
-            val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
+            val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted {} }
             yaml.decodeFromString<List<String?>>("- &value !!str NULL\n- *value") shouldBe listOf("NULL", "NULL")
         }
 

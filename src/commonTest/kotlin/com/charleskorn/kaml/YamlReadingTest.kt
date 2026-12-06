@@ -855,7 +855,7 @@ class YamlReadingTest :
                         val yaml =
                             Yaml {
                                 extensionDefinitionPrefix = "."
-                                anchorsAndAliases = AnchorsAndAliases.Permitted()
+                                anchorsAndAliases = AnchorsAndAliases.Permitted {}
                             }
                         val result = yaml.decodeFromString(SimpleStructure.serializer(), input)
 
@@ -895,7 +895,7 @@ class YamlReadingTest :
                         val yaml =
                             Yaml {
                                 extensionDefinitionPrefix = "."
-                                anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 0u)
+                                anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = 0u }
                             }
 
                         test("throws an appropriate exception") {
@@ -913,7 +913,7 @@ class YamlReadingTest :
                         val yaml =
                             Yaml {
                                 extensionDefinitionPrefix = "."
-                                anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 1u)
+                                anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = 1u }
                             }
 
                         test("throws an appropriate exception") {
@@ -931,7 +931,7 @@ class YamlReadingTest :
                         val yaml =
                             Yaml {
                                 extensionDefinitionPrefix = "."
-                                anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 2u)
+                                anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = 2u }
                             }
                         val result = yaml.decodeFromString(Team.serializer(), input)
 
@@ -944,7 +944,7 @@ class YamlReadingTest :
                         val yaml =
                             Yaml {
                                 extensionDefinitionPrefix = "."
-                                anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = null)
+                                anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = null }
                             }
                         val result = yaml.decodeFromString(Team.serializer(), input)
 
@@ -957,7 +957,7 @@ class YamlReadingTest :
                         val yaml =
                             Yaml {
                                 extensionDefinitionPrefix = "."
-                                anchorsAndAliases = AnchorsAndAliases.Permitted()
+                                anchorsAndAliases = AnchorsAndAliases.Permitted {}
                             }
 
                         test("throws an appropriate exception") {

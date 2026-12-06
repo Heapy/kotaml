@@ -131,7 +131,7 @@ class YamlNestingDepthTest :
             val yaml =
                 Yaml {
                     maxNestingDepth = 3
-                    anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = null)
+                    anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = null }
                 }
             val prefix = "a: &a [value]\nb: &b [*a]\n"
             yaml
@@ -146,7 +146,7 @@ class YamlNestingDepthTest :
             val yaml =
                 Yaml {
                     maxNestingDepth = 3
-                    anchorsAndAliases = AnchorsAndAliases.Permitted()
+                    anchorsAndAliases = AnchorsAndAliases.Permitted {}
                 }
             val document = "a: &a {key: value}\nb: {<<: *a}"
             yaml

@@ -54,7 +54,7 @@ class YamlReaderPropertyTest :
             test("aliases respect exact budget and relocate expanded list paths, seed=$seed") {
                 checkAll(config, Arb.int(2..20), Arb.int()) { copies, value ->
                     val document = "base: &base [$value]\nrefs: [" + List(copies) { "*base" }.joinToString(", ") + "]"
-                    val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted(copies.toUInt()) }
+                    val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = copies.toUInt() } }
                     val root = yaml.parseToYamlNode(document).yamlMap
                     val references = root.get<YamlList>("refs")!!
                     references.items.forEachIndexed { index, node ->
@@ -68,7 +68,7 @@ class YamlReaderPropertyTest :
                             .toHumanReadableString() shouldBe "refs[$index]->&base[0]"
                     }
                     shouldThrow<ForbiddenAnchorOrAliasException> {
-                        Yaml(yaml) { anchorsAndAliases = AnchorsAndAliases.Permitted((copies - 1).toUInt()) }.parseToYamlNode(document)
+                        Yaml(yaml) { anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = (copies - 1).toUInt() } }.parseToYamlNode(document)
                     }
                     shouldThrow<MalformedYamlException> {
                         Yaml(yaml) { maxNestingDepth = 2 }.parseToYamlNode(document)
@@ -77,7 +77,7 @@ class YamlReaderPropertyTest :
             }
             test("merge precedence keeps explicit entries and the first merged mapping, seed=$seed") {
                 checkAll(config, Arb.int(), Arb.int()) { first, second ->
-                    val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
+                    val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted {} }
                     val document =
                         """
                         first: &first {shared: $first, inherited: $first}
@@ -122,7 +122,7 @@ class YamlReaderPropertyTest :
                         Yaml {
                             maxNestingDepth = 12
                             codePointLimit = 2048
-                            anchorsAndAliases = AnchorsAndAliases.Permitted()
+                            anchorsAndAliases = AnchorsAndAliases.Permitted {}
                         }
                     val fromString = parseOutcome { yaml.parseToYamlNode(document) }
                     val fromSource = parseOutcome { yaml.parseToYamlNode(Buffer().writeUtf8(document)) }

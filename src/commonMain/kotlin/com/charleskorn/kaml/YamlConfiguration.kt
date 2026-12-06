@@ -151,24 +151,11 @@ public sealed class AnchorsAndAliases {
         override val maxAliasCount: UInt = 0u
     }
 
-    /** Allows anchors and aliases within a per-document expansion budget. */
-    public class Permitted private constructor(
-        builder: Builder,
+    /** Allows anchors and aliases within the per-document expansion budget set by [configure]. */
+    public class Permitted(
+        configure: Builder.() -> Unit,
     ) : AnchorsAndAliases() {
-        override val maxAliasCount: UInt? = builder.maxAliasCount
-
-        /** Configures a policy, for example `Permitted { maxAliasCount = 20u }`. */
-        public constructor(configure: Builder.() -> Unit) : this(Builder().apply(configure))
-
-        public constructor(maxAliasCount: UInt? = DEFAULT_MAX_ALIAS_COUNT) : this({ this.maxAliasCount = maxAliasCount })
-
-        // Preserve the JVM no-arg constructor generated for the original data class.
-        public constructor() : this(Builder())
-
-        internal operator fun component1(): UInt? = maxAliasCount
-
-        /** Returns a copy with the given alias expansion budget. */
-        public fun copy(maxAliasCount: UInt? = this.maxAliasCount): Permitted = Permitted(maxAliasCount)
+        override val maxAliasCount: UInt? = Builder().apply(configure).maxAliasCount
 
         override fun equals(other: Any?): Boolean = other is Permitted && maxAliasCount == other.maxAliasCount
 
@@ -183,9 +170,7 @@ public sealed class AnchorsAndAliases {
              * weight of nested aliases in its target. Zero rejects anchors and aliases entirely.
              * The default is 100. Use `null` to remove the limit.
              */
-            public var maxAliasCount: UInt? = DEFAULT_MAX_ALIAS_COUNT
+            public var maxAliasCount: UInt? = 100u
         }
     }
 }
-
-private const val DEFAULT_MAX_ALIAS_COUNT: UInt = 100u

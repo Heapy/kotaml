@@ -58,12 +58,12 @@ class YamlBuilderTest :
                 .yamlList.items.size shouldBe 3
         }
 
-        test("alias policy defaults and value semantics match the original constructor") {
-            AnchorsAndAliases.Permitted {} shouldBe AnchorsAndAliases.Permitted(100u)
-            val policy = AnchorsAndAliases.Permitted { maxAliasCount = 0u }
-            policy.copy() shouldBe policy
-            policy.copy(maxAliasCount = null) shouldBe AnchorsAndAliases.Permitted(null)
-            policy.hashCode() shouldBe AnchorsAndAliases.Permitted(0u).hashCode()
+        test("the default alias policy budget equals an explicit budget of 100") {
+            val default = AnchorsAndAliases.Permitted {}
+            val explicit = AnchorsAndAliases.Permitted { maxAliasCount = 100u }
+            default.maxAliasCount shouldBe 100u
+            default shouldBe explicit
+            default.hashCode() shouldBe explicit.hashCode()
         }
 
         test("an empty builder uses the default format settings") {
@@ -90,7 +90,7 @@ class YamlBuilderTest :
                     multiLineStringStyle = MultiLineStringStyle.Literal
                     ambiguousQuoteStyle = AmbiguousQuoteStyle.SingleQuoted
                     sequenceBlockIndent = 2
-                    anchorsAndAliases = AnchorsAndAliases.Permitted(5u)
+                    anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = 5u }
                     yamlNamingStrategy = YamlNamingStrategy.SnakeCase
                     codePointLimit = 1024
                     decodeEnumCaseInsensitive = true
@@ -111,7 +111,7 @@ class YamlBuilderTest :
                 multiLineStringStyle shouldBe MultiLineStringStyle.Literal
                 ambiguousQuoteStyle shouldBe AmbiguousQuoteStyle.SingleQuoted
                 sequenceBlockIndent shouldBe 2
-                anchorsAndAliases shouldBe AnchorsAndAliases.Permitted(5u)
+                anchorsAndAliases shouldBe AnchorsAndAliases.Permitted { maxAliasCount = 5u }
                 yamlNamingStrategy shouldBe YamlNamingStrategy.SnakeCase
                 codePointLimit shouldBe 1024
                 decodeEnumCaseInsensitive shouldBe true

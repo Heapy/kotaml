@@ -18,12 +18,7 @@ public final class com/charleskorn/kaml/AnchorsAndAliases$Forbidden : com/charle
 }
 
 public final class com/charleskorn/kaml/AnchorsAndAliases$Permitted : com/charleskorn/kaml/AnchorsAndAliases {
-	public fun <init> ()V
-	public synthetic fun <init> (Lkotlin/UInt;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public synthetic fun <init> (Lkotlin/UInt;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun <init> (Lkotlin/jvm/functions/Function1;)V
-	public final fun copy-ExVfyTY (Lkotlin/UInt;)Lcom/charleskorn/kaml/AnchorsAndAliases$Permitted;
-	public static synthetic fun copy-ExVfyTY$default (Lcom/charleskorn/kaml/AnchorsAndAliases$Permitted;Lkotlin/UInt;ILjava/lang/Object;)Lcom/charleskorn/kaml/AnchorsAndAliases$Permitted;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
 	public fun toString ()Ljava/lang/String;

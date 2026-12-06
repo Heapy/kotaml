@@ -31,7 +31,7 @@ import kotlinx.serialization.decodeFromString
 
 class YamlLiteralDiagnosticTest :
     FlatFunSpec({
-        val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
+        val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted {} }
         for (glob in listOf("*.html", "*.png")) {
             for (layout in listOf("root", "list", "property")) {
                 test("explains scanner alias $glob in $layout without losing its cause or path") {

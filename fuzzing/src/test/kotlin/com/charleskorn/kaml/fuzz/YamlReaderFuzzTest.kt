@@ -32,7 +32,7 @@ class YamlReaderFuzzTest {
         Yaml {
             codePointLimit = MAX_INPUT_BYTES
             maxNestingDepth = 20
-            anchorsAndAliases = AnchorsAndAliases.Permitted(maxAliasCount = 64u)
+            anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = 64u }
         }
 
     @Timeout(10)

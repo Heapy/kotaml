@@ -74,7 +74,7 @@ class YamlMergeKeyReadingTest :
 
         test("retains plain alias merges and explicit entry precedence") {
             val yamlWithAliases =
-                Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
+                Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted {} }
             val input = "- &base {inherited: 1, overridden: 2}\n- <<: *base\n  overridden: 3"
             yamlWithAliases.decodeFromString<List<Map<String, Int>>>(input) shouldBe
                 listOf(mapOf("inherited" to 1, "overridden" to 2), mapOf("inherited" to 1, "overridden" to 3))

@@ -24,7 +24,7 @@ import io.kotest.matchers.shouldBe
 
 class YamlMergeIndexContractTest :
     FlatFunSpec({
-        val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
+        val yaml = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted {} }
         val forms = listOf("key", "'key'", "\"key\"", "!!str key", "! key")
         for (sourceKey in forms) {
             for (localFirst in listOf(true, false)) {

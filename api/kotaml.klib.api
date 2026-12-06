@@ -501,11 +501,8 @@ open class com.charleskorn.kaml/YamlException : kotlinx.serialization/Serializat
 
 sealed class com.charleskorn.kaml/AnchorsAndAliases { // com.charleskorn.kaml/AnchorsAndAliases|null[0]
     final class Permitted : com.charleskorn.kaml/AnchorsAndAliases { // com.charleskorn.kaml/AnchorsAndAliases.Permitted|null[0]
-        constructor <init>() // com.charleskorn.kaml/AnchorsAndAliases.Permitted.<init>|<init>(){}[0]
         constructor <init>(kotlin/Function1<com.charleskorn.kaml/AnchorsAndAliases.Permitted.Builder, kotlin/Unit>) // com.charleskorn.kaml/AnchorsAndAliases.Permitted.<init>|<init>(kotlin.Function1<com.charleskorn.kaml.AnchorsAndAliases.Permitted.Builder,kotlin.Unit>){}[0]
-        constructor <init>(kotlin/UInt? = ...) // com.charleskorn.kaml/AnchorsAndAliases.Permitted.<init>|<init>(kotlin.UInt?){}[0]
 
-        final fun copy(kotlin/UInt? = ...): com.charleskorn.kaml/AnchorsAndAliases.Permitted // com.charleskorn.kaml/AnchorsAndAliases.Permitted.copy|copy(kotlin.UInt?){}[0]
         final fun equals(kotlin/Any?): kotlin/Boolean // com.charleskorn.kaml/AnchorsAndAliases.Permitted.equals|equals(kotlin.Any?){}[0]
         final fun hashCode(): kotlin/Int // com.charleskorn.kaml/AnchorsAndAliases.Permitted.hashCode|hashCode(){}[0]
         final fun toString(): kotlin/String // com.charleskorn.kaml/AnchorsAndAliases.Permitted.toString|toString(){}[0]

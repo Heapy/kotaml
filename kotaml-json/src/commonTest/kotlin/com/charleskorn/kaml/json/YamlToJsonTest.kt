@@ -311,7 +311,7 @@ class YamlToJsonTest :
                   port: 443
                 """.trimIndent()
 
-            val yamlWithAnchors = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted() }
+            val yamlWithAnchors = Yaml { anchorsAndAliases = AnchorsAndAliases.Permitted {} }
             val json = yamlWithAnchors.parseToYamlNode(yaml).toJsonElement()
 
             Json.encodeToString(JsonElement.serializer(), json) shouldBe
