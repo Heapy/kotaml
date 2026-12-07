@@ -1,6 +1,6 @@
 plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
     application
 }
 
@@ -9,8 +9,8 @@ repositories {
 }
 
 dependencies {
-    implementation("io.heapy.kotaml:kotaml:0.113.0")
-    implementation("io.heapy.kotaml:kotaml-json:0.113.0")
+    implementation("io.heapy.kotaml:kotaml:0.114.0")
+    implementation("io.heapy.kotaml:kotaml-json:0.114.0")
 }
 
 application {

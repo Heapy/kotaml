@@ -10,7 +10,7 @@ fun main() {
         name: api
         port: 8080
     """.trimIndent()
-    val node = Yaml.default.parseToYamlNode(input)
+    val node = Yaml.parseToYamlNode(input)
     val json = node.toJsonElement()
     println(json) // {"name":"api","port":8080}
 }

@@ -57,7 +57,7 @@
           <a class="button" href="#install">Start building <span aria-hidden="true">↓</span></a>
           <a class="text-link" href="#architecture">Explore the architecture <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="release-line"><span class="version">v0.113.0</span><span>Examples use the published release.</span></div>
+        <div class="release-line"><span class="version">v0.114.0</span><span>Version used in the examples below.</span></div>
       </section>
 
       <section id="install" class="section" aria-labelledby="install-title">
@@ -79,14 +79,14 @@
           <div id="ktc-direct">
           <div class="code-block">
             <div class="code-heading"><span>module.yaml</span><button type="button" data-copy="ktc-code" aria-label="Copy KTC configuration" hidden>Copy</button></div>
-            <pre><code class="language-yaml" id="ktc-code" data-json-position="before-settings" data-json-line="  - io.heapy.kotaml:kotaml-json:0.113.0">product: jvm/app
+            <pre><code class="language-yaml" id="ktc-code" data-json-position="before-settings" data-json-line="  - io.heapy.kotaml:kotaml-json:0.114.0">product: jvm/app
 
 dependencies:
-  - io.heapy.kotaml:kotaml:0.113.0
+  - io.heapy.kotaml:kotaml:0.114.0
 
 settings:
   kotlin:
-    version: 2.4.21
+    version: 2.5.0
     serialization: enabled</code></pre>
           </div>
           </div>
@@ -96,7 +96,7 @@ settings:
             <div class="code-block">
               <div class="code-heading"><span>libs.versions.toml</span><button type="button" data-copy="ktc-catalog-code" aria-label="Copy KTC version catalog" hidden>Copy</button></div>
               <pre><code class="language-ini" id="ktc-catalog-code" data-json-position="end" data-json-line='kotaml-json = { module = "io.heapy.kotaml:kotaml-json", version.ref = "kotaml" }'>[versions]
-kotaml = "0.113.0"
+kotaml = "0.114.0"
 
 [libraries]
 kotaml-core = { module = "io.heapy.kotaml:kotaml", version.ref = "kotaml" }</code></pre>
@@ -110,7 +110,7 @@ dependencies:
 
 settings:
   kotlin:
-    version: 2.4.21
+    version: 2.5.0
     serialization: enabled</code></pre>
             </div>
           </div>
@@ -122,9 +122,9 @@ settings:
           <div id="gradle-direct">
           <div class="code-block">
           <div class="code-heading"><span>build.gradle.kts · Kotlin/JVM</span><button type="button" data-copy="install-code" aria-label="Copy Gradle configuration" hidden>Copy</button></div>
-          <pre><code class="language-kotlin" id="install-code" data-json-position="before-close" data-json-line='    implementation("io.heapy.kotaml:kotaml-json:0.113.0")'>plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+          <pre><code class="language-kotlin" id="install-code" data-json-position="before-close" data-json-line='    implementation("io.heapy.kotaml:kotaml-json:0.114.0")'>plugins {
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
 }
 
 repositories {
@@ -132,7 +132,7 @@ repositories {
 }
 
 dependencies {
-    implementation("io.heapy.kotaml:kotaml:0.113.0")
+    implementation("io.heapy.kotaml:kotaml:0.114.0")
 }</code></pre>
           </div>
         </div>
@@ -142,7 +142,7 @@ dependencies {
           <div class="code-block">
             <div class="code-heading"><span>gradle/libs.versions.toml</span><button type="button" data-copy="catalog-code" aria-label="Copy version catalog entry" hidden>Copy</button></div>
             <pre><code class="language-ini" id="catalog-code" data-json-position="end" data-json-line='kotaml-json = { module = "io.heapy.kotaml:kotaml-json", version.ref = "kotaml" }'>[versions]
-kotaml = "0.113.0"
+kotaml = "0.114.0"
 
 [libraries]
 kotaml-core = { module = "io.heapy.kotaml:kotaml", version.ref = "kotaml" }</code></pre>
@@ -150,8 +150,8 @@ kotaml-core = { module = "io.heapy.kotaml:kotaml", version.ref = "kotaml" }</cod
           <div class="code-block">
             <div class="code-heading"><span>build.gradle.kts</span><button type="button" data-copy="catalog-usage-code" aria-label="Copy version catalog usage" hidden>Copy</button></div>
             <pre><code class="language-kotlin" id="catalog-usage-code" data-json-position="before-close" data-json-line='    implementation(libs.kotaml.json)'>plugins {
-    kotlin("jvm") version "2.4.21"
-    kotlin("plugin.serialization") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
 }
 
 repositories {
@@ -172,12 +172,12 @@ dependencies {
             <pre><code class="language-xml" id="maven-code" data-json-position="end" data-json-template="maven-json-dependency">&lt;dependency&gt;
     &lt;groupId&gt;io.heapy.kotaml&lt;/groupId&gt;
     &lt;artifactId&gt;kotaml-jvm&lt;/artifactId&gt;
-    &lt;version&gt;0.113.0&lt;/version&gt;
+    &lt;version&gt;0.114.0&lt;/version&gt;
 &lt;/dependency&gt;</code></pre>
             <template id="maven-json-dependency">&lt;dependency&gt;
     &lt;groupId&gt;io.heapy.kotaml&lt;/groupId&gt;
     &lt;artifactId&gt;kotaml-json-jvm&lt;/artifactId&gt;
-    &lt;version&gt;0.113.0&lt;/version&gt;
+    &lt;version&gt;0.114.0&lt;/version&gt;
 &lt;/dependency&gt;</template>
           </div>
           <details class="install-details">
@@ -188,7 +188,7 @@ dependencies {
               <pre><code class="language-xml" id="maven-plugin-code">&lt;plugin&gt;
     &lt;groupId&gt;org.jetbrains.kotlin&lt;/groupId&gt;
     &lt;artifactId&gt;kotlin-maven-plugin&lt;/artifactId&gt;
-    &lt;version&gt;2.4.21&lt;/version&gt;
+    &lt;version&gt;2.5.0&lt;/version&gt;
     &lt;extensions&gt;true&lt;/extensions&gt;
     &lt;configuration&gt;
         &lt;compilerPlugins&gt;
@@ -199,7 +199,7 @@ dependencies {
         &lt;dependency&gt;
             &lt;groupId&gt;org.jetbrains.kotlin&lt;/groupId&gt;
             &lt;artifactId&gt;kotlin-maven-serialization&lt;/artifactId&gt;
-            &lt;version&gt;2.4.21&lt;/version&gt;
+            &lt;version&gt;2.5.0&lt;/version&gt;
         &lt;/dependency&gt;
     &lt;/dependencies&gt;
 &lt;/plugin&gt;</code></pre>
@@ -251,7 +251,7 @@ fun main() {
         tags: [internal, kotlin]
     """.trimIndent()
 
-    val yaml = Yaml.default
+    val yaml = Yaml
     val service = yaml.decodeFromString(Service.serializer(), input)
     println(service.name) // api
 
@@ -284,7 +284,7 @@ fun main() {
           - Cindy
           - Dan
     &quot;&quot;&quot;.trimIndent()
-    val result = Yaml.default.parseToYamlNode(input)
+    val result = Yaml.parseToYamlNode(input)
     println(result.yamlMap.get&lt;YamlList&gt;(&quot;members&quot;)!![1].yamlScalar.content)
 }</code></pre></div>
 <p>Decode a subtree into a Kotlin model with <code>decodeFromYamlNode</code>. Trees retain values and source locations, but do not preserve comments or the original layout.</p>
@@ -295,9 +295,9 @@ fun main() {
 <p>Writer styles may fall back to quotes to preserve content. The string <code>&lt;&lt;</code> is quoted even in plain styles so it remains a literal mapping key. Non-LF line breaks are escaped, and a colon followed by a line feed cannot be emitted as a plain scalar. Folded blocks containing lines that start with spaces use literal style instead, preserving indentation when long lines would otherwise wrap.</p>
 <p>When a parsed <code>YamlNode</code> is serialized, plain numeric and boolean scalars keep their source text, including <code>007</code>, <code>0x7</code>, <code>1E+003</code> and <code>True</code>. This preserves numeric precision and distinct mapping keys. String quoting and document formatting follow the writer configuration.</p>
 <p>Quoted scalars (<code>plain = false</code>) pass their original content to the string encoder, without numeric conversion. The default, <code>SingleQuoted</code>, <code>DoubleQuoted</code> and <code>PlainExceptAmbiguous</code> styles preserve the string meaning of text such as <code>0012</code>, <code>0x10</code>, <code>true</code> and <code>.nan</code>. <code>PlainExceptAmbiguous</code> may remove quotes from ordinary text. Property-level <code>@YamlSingleLineStringStyle</code> overrides the global style.</p>
-<div class="code-block"><div class="code-heading"><span>kotlin</span><button type="button" data-copy="tree-code-2" aria-label="Copy tree example 2" hidden>Copy</button></div><pre><code class="language-kotlin" id="tree-code-2">val node = Yaml.default.parseToYamlNode(&quot;\&quot;0012\&quot;&quot;)
-val safe = Yaml.default.encodeToString(YamlNode.serializer(), node) // &quot;0012&quot; followed by a newline
-val plainWriter = Yaml(configuration = YamlConfiguration(singleLineStringStyle = SingleLineStringStyle.Plain))
+<div class="code-block"><div class="code-heading"><span>kotlin</span><button type="button" data-copy="tree-code-2" aria-label="Copy tree example 2" hidden>Copy</button></div><pre><code class="language-kotlin" id="tree-code-2">val node = Yaml.parseToYamlNode(&quot;\&quot;0012\&quot;&quot;)
+val safe = Yaml.encodeToString(YamlNode.serializer(), node) // &quot;0012&quot; followed by a newline
+val plainWriter = Yaml { singleLineStringStyle = SingleLineStringStyle.Plain }
 val plain = plainWriter.encodeToString(YamlNode.serializer(), node) // 0012 followed by a newline</code></pre></div>
 <p>Both outputs retain all four characters of the content. Parsing <code>safe</code> preserves string semantics; parsing <code>plain</code> produces a plain scalar that resolves as an integer under the Core Schema. Selecting <code>Plain</code> explicitly allows this semantic change: <code>plain = false</code> does not require the writer to preserve source quotes.</p>
 
@@ -318,7 +318,7 @@ fun main() {
         name: api
         port: 8080
     """.trimIndent()
-    val node = Yaml.default.parseToYamlNode(input)
+    val node = Yaml.parseToYamlNode(input)
     val json = node.toJsonElement()
     println(json) // {"name":"api","port":8080}
 }</code></pre>
@@ -331,7 +331,7 @@ fun main() {
     enabled: true
 &quot;&quot;&quot;.trimIndent()
 
-val json = Yaml.default.parseToYamlNode(input).toJsonElement()
+val json = Yaml.parseToYamlNode(input).toJsonElement()
 
 // {&quot;name&quot;:&quot;123&quot;,&quot;port&quot;:8080,&quot;ratio&quot;:1.10,&quot;enabled&quot;:true}
 println(Json.encodeToString(JsonElement.serializer(), json))</code></pre></div>
@@ -368,7 +368,7 @@ println(node.yamlMap.getScalar(&quot;port&quot;)!!.content) // 8080</code></pre>
 </ul>
 <h3 id="polymorphism">Polymorphism</h3>
 <p>Supports <a href="https://github.com/Kotlin/kotlinx.serialization/blob/master/docs/polymorphism.md">kotlinx.serialization's polymorphism</a> for sealed and unsealed types</p>
-<p>Two styles are available (set <code>YamlConfiguration.polymorphismStyle</code> when creating an instance of <code>Yaml</code>):</p>
+<p>Choose how to write the subtype discriminator with <code>Yaml { polymorphismStyle = … }</code>. The examples show the two styles that include a discriminator.</p>
 <ul>
 <li><p>using <a href="https://yaml.org/spec/1.2/spec.html#id2761292">YAML tags</a> to specify the type:</p>
 <div class="code-block"><div class="code-heading"><span>yaml</span><button type="button" data-copy="features-code-1" aria-label="Copy features example 1" hidden>Copy</button></div><pre><code class="language-yaml" id="features-code-1">servers:
@@ -403,7 +403,7 @@ val config = Config(listOf(
     Server.Backend(&quot;db-1&quot;)
 ))
 
-val result = Yaml.default.encodeToString(Config.serializer(), config)
+val result = Yaml.encodeToString(Config.serializer(), config)
 
 println(result)</code></pre></div>
 <h3 id="anchors-merges-and-extension-fields">Anchors, merges and extension fields</h3>
@@ -428,7 +428,12 @@ servers:
       owned-by: myteam@mycompany.com
       cost-centre: myteam
     kind: backend</code></pre></div>
-<p>Specify the extension prefix by setting <code>YamlConfiguration.extensionDefinitionPrefix</code> when creating an instance of <code>Yaml</code> (eg. <code>"x-"</code> for the example above).</p>
+<p>To read this example, enable anchors and set the extension prefix:</p>
+<pre><code class="language-kotlin">val yaml = Yaml {
+    anchorsAndAliases = AnchorsAndAliases.Permitted {}
+    extensionDefinitionPrefix = "x-"
+}</code></pre>
+<p>Use <code>AnchorsAndAliases.Permitted { maxAliasCount = 20u }</code> to set a custom alias expansion budget.</p>
 <p>Extensions can only be defined at the top level of a document, and only if the top level element is a map or object. Any key starting with the extension prefix must have an anchor defined (<code>&amp;...</code>) and will not be included in the deserialised value.</p>
 
 </section>
@@ -444,14 +449,28 @@ servers:
       <section id="nesting" class="section reference-section" aria-labelledby="nesting-title">
         <h2 id="nesting-title">Nesting depth</h2>
         <p class="small-note">Available since 0.113.0.</p>
-        <p><code>YamlConfiguration(maxNestingDepth = 50)</code> limits the number of nested mappings and sequences while reading. The root collection counts as one; scalars and null add no depth. Empty collections count, and aliases are checked using their expanded depth before copying nodes. Collections in merge syntax count before merges are applied.</p>
+        <p><code>Yaml { maxNestingDepth = 50 }</code> limits the number of nested mappings and sequences while reading. The root collection counts as one; scalars and null add no depth. Empty collections count, and aliases are checked using their expanded depth before copying nodes. Collections in merge syntax count before merges are applied.</p>
         <p>Excess depth throws <code>MalformedYamlException</code> at the first offending collection or alias, with its path and location. The default is 50; zero permits only scalar/null documents, and negative limits are invalid. Raising the limit requires more runtime stack and should be reserved for trusted inputs.</p>
         <p class="small-note">The common regression suite includes depth-10,000 documents. To run it with a 256 KiB JVM thread stack: <code>./gradlew -I scripts/nesting-depth-small-stack.init.gradle :jvmTest --tests com.charleskorn.kaml.YamlNestingDepthTest</code>.</p>
       </section>
 
       <section id="migration" class="section reference-section" aria-labelledby="migration-title">
-<h2 id="migration-title">Migrating from 0.110</h2>
-<p class="small-note">Versions <code>0.111.0</code> through <code>0.113.0</code> include the temporary <code>LegacyV0_110</code> compatibility mode. You can use <code>0.113.0</code> as an intermediate migration step: enable the mode, use its diagnostics to update old YAML files, then verify them with the default reader before upgrading. The mode has been removed on <code>main</code> for the next release.</p>
+<h2 id="migration-title">Migration</h2>
+<h3>Configuration in 0.114.0</h3>
+<p>Use <code>val yaml: Yaml = Yaml</code> for the shared default format. You can also call it directly, for example <code>Yaml.parseToYamlNode(input)</code>. <code>Yaml.default</code> is deprecated and refers to the same instance. Replace it with <code>Yaml</code>.</p>
+<p>The public <code>Yaml</code> constructor has been removed. Recompile clients that called it. Use <code>Yaml</code> in place of <code>Yaml()</code>, or <code>Yaml {}</code> to create a fresh instance with default settings.</p>
+<p>Replace <code>Yaml(configuration = YamlConfiguration(...))</code> with a configuration block. Assign any custom <code>serializersModule</code> in the same block. To replace <code>configuration.copy(...)</code>, start from the existing format:</p>
+<pre><code class="language-kotlin">val yaml = Yaml {
+    strictMode = false
+    maxNestingDepth = 100
+    anchorsAndAliases = AnchorsAndAliases.Permitted { maxAliasCount = 20u }
+}
+val compact = Yaml(yaml) { sequenceStyle = SequenceStyle.Flow }</code></pre>
+<p>The copy inherits every option and the serializers module. Set format options such as <code>maxNestingDepth</code> in the outer <code>Yaml</code> block and alias options such as <code>maxAliasCount</code> in <code>Permitted</code>. The multiline string style follows the single-line style until explicitly assigned. An explicit multiline style is preserved across copies, even if it matched the previous default.</p>
+<p>Replace <code>Permitted()</code> with <code>Permitted {}</code> to use the default alias budget of 100. Replace <code>Permitted(limit)</code> and <code>policy.copy(maxAliasCount = limit)</code> with <code>Permitted { maxAliasCount = limit }</code>. Recompile clients that used the old API.</p>
+<p><code>Yaml.configuration</code> exposes a read-only snapshot. It now uses identity equality. The public configuration constructor and data-class methods have been removed from the Kotlin API. Migrate calls and recompile consumers when upgrading from 0.113.0.</p>
+<h3>Migrating from 0.110</h3>
+<p class="small-note">Versions <code>0.111.0</code> through <code>0.113.0</code> include the temporary <code>LegacyV0_110</code> compatibility mode. You can use <code>0.113.0</code> as an intermediate migration step: enable the mode, use its diagnostics to update old YAML files, then verify them with the default reader before upgrading. Version <code>0.114.0</code> removes this mode.</p>
 <p>Numeric values must use YAML Core Schema syntax. Use decimal integers for signed radix values or non-ASCII digits, remove floating point suffixes, and replace hexadecimal floats with decimal notation. Use <code>.inf</code>, <code>-.inf</code>, and <code>.nan</code> for non-finite values.</p>
 <p>Unquoted <code>Null</code> and <code>NULL</code> resolve to null. Quote them when you need strings, including in mapping keys.</p>
 <p>Empty plain mapping keys are rejected, just like <code>null</code> and <code>~</code> keys. To use an empty string key, quote it:</p>

@@ -13,6 +13,6 @@ fun main() {
           - Cindy
           - Dan
     """.trimIndent()
-    val result = Yaml.default.parseToYamlNode(input)
+    val result = Yaml.parseToYamlNode(input)
     println(result.yamlMap.get<YamlList>("members")!![1].yamlScalar.content)
 }

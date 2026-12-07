@@ -17,7 +17,7 @@ fun main() {
         tags: [internal, kotlin]
     """.trimIndent()
 
-    val yaml = Yaml.default
+    val yaml = Yaml
     val service = yaml.decodeFromString(Service.serializer(), input)
     println(service.name) // api
 

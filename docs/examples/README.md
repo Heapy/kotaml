@@ -1,7 +1,6 @@
 # Runnable quick-start examples
 
-These examples use published Kotaml 0.112.0 artifacts from Maven Central, not the
-working tree. From the repository root, with a JDK suitable for the Gradle wrapper:
+These examples target Kotaml 0.114.0 and resolve dependencies from Maven Central. From the repository root, with a JDK suitable for the Gradle wrapper:
 
 ```sh
 ./gradlew -p docs/examples run
