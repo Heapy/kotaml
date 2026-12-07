@@ -61,7 +61,6 @@ kotlin {
 
     // According to https://kotlinlang.org/docs/native-target-support.html
     // Tier 1
-    macosX64()
     macosArm64()
     iosSimulatorArm64()
     iosX64()
@@ -71,11 +70,8 @@ kotlin {
     linuxArm64()
     iosArm64()
     watchosSimulatorArm64()
-    watchosX64()
-    watchosArm32()
     watchosArm64()
     tvosSimulatorArm64()
-    tvosX64()
     tvosArm64()
 
     // Tier 3
